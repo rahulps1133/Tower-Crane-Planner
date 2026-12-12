@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOWER CRANE PLANNER | Ar Design Atelier</title><link rel="icon" href="logo.jpg">
+<style>
+:root{--bg:#000;--pan:#0b0816;--line:#2a2340;--tx:#ebe8f7;--dim:#8f88aa;--mint:#a8f0a0;--teal:#2bb8c4;--vio:#9b27d6;--bad:#ff4d6d;--ok:#2bd4a8}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Calibri,Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--line)}
+header img{height:38px;border-radius:6px}h1{font-size:22px;background:linear-gradient(90deg,var(--mint),var(--teal) 55%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.sub{color:var(--dim);font-size:12px}
+main{flex:1;display:grid;grid-template-columns:350px 1fr;min-height:0}
+aside{overflow:auto;padding:10px 14px;background:var(--pan);border-right:1px solid var(--line)}
+h2{font-size:14px;margin:14px 0 6px;color:var(--mint)}h2:first-child{margin-top:2px}
+label{display:block;font-size:12px;color:var(--dim);margin-top:5px}
+input,select,button{font:inherit;color:var(--tx);background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%}
+input[type=range]{padding:0;accent-color:var(--teal)}input[type=checkbox]{width:auto}
+button{cursor:pointer;background:#17122b}button:hover{border-color:var(--teal)}button.on{border-color:var(--mint);background:#2bb8c433}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cr{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin-top:5px;cursor:pointer}
+.cr.on{border-color:var(--teal);background:#2bb8c418}.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.small{font-size:12px;color:var(--dim)}.res{font-size:12.5px;margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-height:30px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#f5b942}
+#stage{position:relative;min-width:0;display:flex;flex-direction:column}
+#tb{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}#tb button{width:auto;padding:4px 10px}#tb .sp{flex:1}
+#cvs{position:relative;flex:1;min-height:0}#cvs canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tabs{display:flex;gap:2px;padding:4px 8px 0;border-top:1px solid var(--line);background:#07050f;overflow-x:auto}
+#tabs button{width:auto;border-radius:6px 6px 0 0;border-bottom:0;white-space:nowrap}#tabs button.on{background:#2bb8c433;border-color:var(--teal)}
+footer{padding:4px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+table.sw{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}table.sw td,table.sw th{border:1px solid var(--line);padding:2px 3px;text-align:center}table.sw tr.cur td{outline:2px solid var(--mint)}
+.guide{border:1px solid var(--teal);background:#2bb8c412;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:6px}.guide ol{margin:6px 0 8px 18px}.guide li{margin-bottom:2px}
+#tabrow{display:flex;align-items:flex-end;gap:10px;border-top:1px solid var(--line);background:#07050f;padding:4px 8px}#tabrow #tabs{flex:1;border:0;padding:0}#tabrow input{width:210px;margin-bottom:2px}
+#toasts{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}.toast{background:#ff4d6d;color:#1a0008;font-weight:700;padding:8px 12px;border-radius:8px}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:auto 70vh}aside{max-height:46vh}}
+</style></head><body>
+<header><img src="logo.jpg" alt="Ar Design Atelier logo"><div><h1>TOWER CRANE PLANNER</h1><div class="sub">Reach, radius and clash planning for site logistics</div></div></header>
+<main>
+<aside>
+<div class="guide"><b>Beginner guide</b> <button id="gh" style="width:auto;float:right;padding:0 8px">hide</button><div id="gbody"><ol><li>Coloured buildings show crane reach: green fully reached, amber partly or hook too low, red not reached.</li><li>Press <b>Play simulation</b> to watch the cranes slew, trolley and luff. Red rings flag a jib clash.</li><li>Drag a crane on the plan, or change its radius and height on the left. Watch the colours change.</li><li>Try to turn every building green in Scenario 2.</li><li>Open <b>3D view</b>, then <b>Export PDF</b> or <b>DXF</b> when done.</li></ol><button id="sampleBtn">Load sample project (23 storey twin towers)</button></div></div>
+<h2>1. Drawing</h2>
+<input type="file" id="file" accept=".pdf,image/*"><div class="g"><div><label>PDF page</label><input id="pg" type="number" value="1" min="1"></div><div><label>Paper size</label><input id="paper" disabled value="n/a"></div></div>
+<div class="g"><div><label>Stated scale 1 :</label><input id="sn" type="number" value="500"></div><div><label>&nbsp;</label><button id="useS">Use stated scale</button></div></div>
+<div class="g"><div><label>Known distance (m)</label><input id="kd" type="number" value="50"></div><div><label>&nbsp;</label><button id="meas">Measure (2 clicks)</button></div></div>
+<div class="g" style="margin-top:6px"><button id="cal">Calibrate (2 clicks)</button><button id="chk">Check scale (2 clicks)</button></div>
+<div class="res" id="sres"></div>
+<div class="small">To check a drawing, click the two ends of a dimension you can trust (a gridline spacing, a building width) and enter its real length in Known distance.</div>
+<h2>2. Map data (free, OpenStreetMap)</h2>
+<div class="g"><div><label>Latitude</label><input id="olat" value="25.2050"></div><div><label>Longitude</label><input id="olon" value="55.3460"></div></div>
+<div class="g3"><div><label>Radius (m)</label><input id="orad" type="number" value="300"></div><div><label>Offset X (m)</label><input id="oox" type="number" value="0"></div><div><label>Offset Y (m)</label><input id="ooy" type="number" value="0"></div></div>
+<div class="g"><div><label>Rotate (deg)</label><input id="orot" type="number" value="0"></div><div><label>&nbsp;</label><button id="oload">Load buildings</button></div></div>
+<div class="g" style="margin-top:6px"><button id="oclr">Clear loaded map</button><button id="ogjb">Load GeoJSON file</button></div><input type="file" id="ogj" accept=".geojson,.json" style="display:none"><div class="res" id="ores">Loads buildings, roads, parks and water around the coordinate, with traffic and trees. Needs internet and a hosted page (it fails in preview windows). Data (c) OpenStreetMap contributors.</div>
+<h2>3. 3D model import (IFC / GLB)</h2>
+<input type="file" id="mfile" accept=".ifc,.glb,.gltf,.nwc,.nwd,.nwf">
+<div class="g3"><div><label>Units</label><select id="msc"><option value="1">metres</option><option value="0.001">millimetres</option><option value="0.3048">feet</option></select></div><div><label>Offset X (m)</label><input id="mox" type="number" value="0"></div><div><label>Offset Y (m)</label><input id="moy" type="number" value="0"></div></div>
+<div class="g"><div><label>Rotate (deg)</label><input id="mrot" type="number" value="0"></div><div><label>&nbsp;</label><button id="mclr">Remove model</button></div></div>
+<div class="res" id="mres">IFC and GLB load in your browser. NWC and NWD cannot be read by any free browser tool: export IFC or FBX from Navisworks or the source model first.</div>
+<h2>4. Cranes</h2>
+<div class="g"><select id="addm"></select><button id="add">Add crane</button></div><div id="cl"></div><div id="ed"></div>
+<h2>5. Display</h2><label style="display:flex;gap:6px"><input type="checkbox" id="lab" checked> Radius labels</label><label style="display:flex;gap:6px"><input type="checkbox" id="oshow" checked> Show loaded map data</label><label style="display:flex;gap:6px"><input type="checkbox" id="env" checked> Show surroundings (roads, trees, cars)</label><h2>6. Reach check</h2><div id="rep" class="rep"></div><h2>7. Radius sweep</h2><div class="small">For the selected crane: how much of each building is reached at every radius step, and where its reach could clash with another crane.</div><button id="swb" style="margin-top:6px">Run radius sweep</button><div id="swt" class="rep"></div>
+<div class="small" style="margin-top:8px">Crane radius data is indicative. Check every model against the manufacturer load chart before use.</div>
+</aside>
+<div id="stage"><div id="tb"><button id="v2" class="on">2D plan</button><button id="v3">3D view</button><button id="rm" class="on">Realistic</button><button id="fit">Fit</button><button id="sim">Play simulation</button><span class="small">Speed</span><input id="spd" type="range" min="0.3" max="3" step="0.1" value="1" style="width:90px"><span class="sp"></span>
+<button id="xpdf">Export PDF</button><button id="xdxf">Export DXF</button><button id="xsave">Save file</button><button id="xload">Load file</button><input type="file" id="lf" accept=".json" style="display:none"></div>
+<div id="cvs"><canvas id="c2"></canvas><canvas id="c3" style="display:none"></canvas><div id="toasts"></div></div>
+<div id="tabrow"><div id="tabs"></div><input id="sname" placeholder="Scenario name" aria-label="Scenario name"></div></div>
+</main>
+<footer>Tower Crane Planner for site logistics | Developed by Ar Design Atelier</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=q=>document.querySelector(q),D=Math.PI/180,dpr=Math.min(2,window.devicePixelRatio||1),HUES=[172,268,32,330,120,205];
+const H0={t:'H',max:75,min:2.5,wr:45,h:60,drop:8,cj:20},L0={t:'L',boom:55,amin:15,amax:80,ang:45,h:55,drop:6,cj:14};
+const MODELS={'Potain MCT 385':{...H0},'Potain MDT 389':{...H0},'Liebherr 550 EC-H':{...H0,max:70,wr:40},'Wolff 355 B':{...H0,max:60,wr:35,h:50},
+'Liebherr 357 HC-L':{...L0},'Wolff 6031 clear':{...L0,boom:60,h:60},'Custom hammerhead':{...H0},'Custom luffing':{...L0}};
+const rMax=c=>{const b=c.t=='H'?c.max:c.boom*Math.cos(D*c.amin);return c.cap?Math.min(b,c.cap):b},rMin=c=>c.t=='H'?c.min:c.boom*Math.cos(D*c.amax),wrk=c=>c.t=='H'?c.wr:c.boom*Math.cos(D*c.ang),
+hookH=c=>c.t=='H'?c.h-c.drop:c.h+c.boom*Math.sin(D*c.ang)-c.drop;
+function bands(c){const a=rMax(c),b=rMin(c),s=Math.max(1,c.step),o=[a];for(let r=Math.floor((a-.01)/s)*s;r>=b-.01&&r>0;r-=s)o.push(r);return o}
+const hsl=(h,l)=>`hsl(${h},80%,${l}%)`;
+let S={mpp:.3,cal:false,sc:[],cur:0},BG=null,V={x:0,y:0,k:1},mode=null,pts=[],drag=null,sel=null,nid=0,v3=false;
+const CR=()=>S.sc[S.cur].cranes;
+let SB=[],RAW=[],OB=[],BLD=[],CL=[],lastCL="",sim=false,t0=0;
+const SC={ok:"#2bd4a8",part:"#f5b942",none:"#ff4d6d",ctx:"#8a8fa0"};
+function mk(m,x,y){const cr=CR?(S.sc[S.cur]?CR().length:0):0;return{id:++nid,name:'TC'+(cr+1),model:m,x,y,head:0,step:5,hue:HUES[nid%6],...MODELS[m]}}
+/* sample project */
+function sample(){const c=document.createElement('canvas');c.width=2000;c.height=1400;const g=c.getContext('2d'),P=6.6667;g.fillStyle='#86ad6f';g.fillRect(0,0,2000,1400);
+let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<260;i++){g.fillStyle=`rgba(${r()<.5?'60,110,50':'150,185,110'},.10)`;g.beginPath();g.arc(r()*2000,r()*1400,20+r()*70,0,7);g.fill()}
+g.fillStyle='#d6d3ca';g.fillRect(28*P,50*P,164*P,84*P);g.fillRect(98*P,134*P,24*P,50*P);g.fillStyle='#55585d';g.fillRect(66*P,146*P,88*P,34*P);g.strokeStyle='#cfcfc8';g.lineWidth=1.5;
+for(let x=68;x<=152;x+=3.1){g.beginPath();g.moveTo(x*P,148*P);g.lineTo(x*P,158*P);g.moveTo(x*P,165*P);g.lineTo(x*P,175*P);g.stroke()}
+g.fillStyle='rgba(255,255,255,.7)';g.font='bold 22px Arial';g.fillText('SAMPLE SITE: procedural demo map, not a real location',30,1380);return c}
+let ENV={roads:[],areas:[],trees:[],parked:[],cars:[]},OENV={roads:[],areas:[],trees:[],parked:[],cars:[]},RRAW={roads:[],areas:[]},seed=7;
+const RW={motorway:16,trunk:14,primary:13,secondary:11,tertiary:9,residential:7,unclassified:7,service:4,living_street:6},COLS=['#c0392b','#2c3e50','#ecf0f1','#7f8c8d','#2980b9','#f1c40f','#27ae60','#1a1a1a'];
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ALL=k=>ENV[k].concat($('#oshow').checked?OENV[k]:[]);
+function mkRoad(pts,w){const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,w,cum,len:cum[cum.length-1]}}
+function poseAt(r,s,off){let i=0;while(i<r.pts.length-2&&r.cum[i+1]<s)i++;const a=r.pts[i],b=r.pts[i+1],sl=r.cum[i+1]-r.cum[i]||1,u=(s-r.cum[i])/sl,dx=(b[0]-a[0])/sl,dy=(b[1]-a[1])/sl;return{x:a[0]+(b[0]-a[0])*u-dy*off,y:a[1]+(b[1]-a[1])*u+dx*off,nx:-dy,ny:dx,a:Math.atan2(dy,dx)}}
+function pose(c,t){const r=c.rd,s=(((c.s+c.v*t)%r.len)+r.len)%r.len,q=poseAt(r,s,c.v>0?r.w*.22:-r.w*.22);return{x:q.x,y:q.y,a:q.a+(c.v<0?Math.PI:0)}}
+function nearB(x,y,m){return SB.concat(OB).some(b=>{if(!b.bb){const X=b.pts.map(p=>p[0]),Y=b.pts.map(p=>p[1]);b.bb=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}return x>b.bb[0]-m&&x<b.bb[2]+m&&y>b.bb[1]-m&&y<b.bb[3]+m})}
+function nearR(x,y,m,E){return E.roads.some(r=>{for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],b=r.pts[i+1];if(pSeg(x,y,[a[0],a[1],b[0],b[1]]).d<r.w/2+m)return true}return false})}
+function spawn(E){E.cars=[];E.trees=[];E.roads.forEach(r=>{if(r.w<6||r.len<30)return;const n=Math.min(8,Math.floor(r.len/30));for(let i=0;i<n&&E.cars.length<40;i++)E.cars.push({rd:r,s:rnd()*r.len,v:(i%2?-1:1)*(5+rnd()*4),c:COLS[Math.floor(rnd()*8)]});
+for(let s=10;s<r.len&&E.trees.length<350;s+=22)[1,-1].forEach(sg=>{if(rnd()<.55){const p=poseAt(r,s,0),x=p.x+p.nx*sg*(r.w/2+4),y=p.y+p.ny*sg*(r.w/2+4);if(!nearB(x,y,2))E.trees.push({x,y,r:2.2+rnd()*1.6})}})})}
+function paintEnv(x,k){ALL('areas').forEach(a=>{x.beginPath();a.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=a.k=='water'?'#5f9fcf':'#8dbb77';x.fill();if(a.k=='water'){x.strokeStyle='#d9e8f2';x.lineWidth=1.2/k;x.stroke()}});
+const R=ALL('roads'),path=r=>{x.beginPath();r.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]))};x.lineCap=x.lineJoin='round';
+R.forEach(r=>{path(r);x.strokeStyle='#d8d6cf';x.lineWidth=r.w+(r.w>5?6:1.5);x.stroke()});R.forEach(r=>{path(r);x.strokeStyle='#4a4d52';x.lineWidth=r.w;x.stroke()});
+R.forEach(r=>{if(r.w<7)return;path(r);x.setLineDash([4,4]);x.strokeStyle='#f1f1ea';x.lineWidth=.3;x.stroke();x.setLineDash([])});x.lineCap='butt';x.lineJoin='miter'}
+function paintDyn(x,k){const t=performance.now()/1000;ALL('trees').forEach(a=>{x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(a.x+1.2,a.y+1.2,a.r,0,7);x.fill();x.fillStyle='#4f8a45';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();x.fillStyle='#6aa85c';x.beginPath();x.arc(a.x-a.r*.25,a.y-a.r*.25,a.r*.55,0,7);x.fill()});
+const car=(p,c)=>{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=c;x.fillRect(-2.2,-.95,4.4,1.9);x.fillStyle='rgba(20,30,40,.7)';x.fillRect(-.6,-.8,1.8,1.6);x.restore()};
+ALL('parked').forEach(c=>car({x:c.x,y:c.y,a:c.a},c.c));ALL('cars').forEach(c=>car(pose(c,t),c.c))}
+const rect=(cx,cy,w,d)=>[[cx-w/2,cy-d/2],[cx+w/2,cy-d/2],[cx+w/2,cy+d/2],[cx-w/2,cy+d/2]];
+function setBG(cv,name,pw,ph){BG={cv,w:cv.width,h:cv.height,name,pw,ph};if(name!=='sample'){SB=[];ENV={roads:[],areas:[],trees:[],parked:[],cars:[]}}if(RAW.length)rebuildOSM()}
+function demo(){RAW=[];OB=[];OENV={roads:[],areas:[],trees:[],parked:[],cars:[]};RRAW={roads:[],areas:[]};setBG(sample(),'sample');S.mpp=.15;S.cal=true;
+SB=[{n:'Podium (3 storey)',pts:rect(110,92,150,70),h:14,lab:1,tx:'podium'},{n:'Tower A (23 storey)',pts:rect(80,90,34,34),h:82.8,lab:1,tx:'glass'},{n:'Tower B (23 storey)',pts:rect(140,90,34,34),h:82.8,lab:1,tx:'glass'},
+{n:'Plot C (8 storey)',pts:rect(230,55,44,30),h:28.8,lab:1,tx:'beige'},{n:'Retail block',pts:rect(235,160,56,32),h:14,lab:1,tx:'brick'},{n:'Neighbour 1',pts:rect(35,160,40,34),h:20,ctx:1,tx:'white'},{n:'Neighbour 2',pts:rect(40,35,36,28),h:30,ctx:1,tx:'beige'}];
+ENV={roads:[mkRoad([[-10,191],[310,191]],14),mkRoad([[280,-10],[280,191]],14)],areas:[{pts:[[-10,203],[310,203],[310,220],[-10,220]],k:'water'}],trees:[],parked:[],cars:[]};seed=7;spawn(ENV);
+seed=11;for(let i=0;i<80;i++){const x=rnd()*300,y=rnd()*200;if(!nearB(x,y,5)&&!nearR(x,y,10,ENV)&&!(x>64&&x<156&&y>144&&y<182))ENV.trees.push({x,y,r:2+rnd()*2})}
+for(const yy of [153,170])for(let x=72;x<=150;x+=3.1)if(rnd()<.75)ENV.parked.push({x,y:yy,a:Math.PI/2,c:COLS[Math.floor(rnd()*8)]});
+const mkc=(m,x,y,o)=>Object.assign(mk(m,x,y),o);
+const a=mkc('Liebherr 357 HC-L',110,90,{name:'TC1',h:100,head:90}),b=mkc('Wolff 6031 clear',205,110,{name:'TC2',h:105,head:240,hue:HUES[1]});
+const a2=mkc('Liebherr 357 HC-L',110,90,{name:'TC1',h:100,head:90}),c2=mkc('Potain MCT 385',215,105,{name:'TC2',h:110,head:300,hue:HUES[2]});
+S.sc=[{name:'Scenario 1: two luffing',cranes:[a,b]},{name:'Scenario 2: luffing + hammerhead',cranes:[a2,c2]}];S.cur=0;sel=a.id}
+/* canvases */
+const c2=$('#c2'),g2=c2.getContext('2d'),c3=$('#c3');
+function resize(){const r=$('#cvs').getBoundingClientRect();c2.width=r.width*dpr;c2.height=r.height*dpr;if(rn){rn.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}draw()}
+function fit(){const W=BG.w*S.mpp,H=BG.h*S.mpp;V.k=Math.min(c2.width/W,c2.height/H)*.95;V.x=(c2.width-W*V.k)/2;V.y=(c2.height-H*V.k)/2;draw()}
+/* painting (world metres) */
+function paintCrane(x,c,k,hi){const bs=bands(c),n=bs.length,lm=$('#lab').checked;
+bs.forEach((r,i)=>{x.beginPath();x.arc(c.x,c.y,r,0,7);x.fillStyle=hsl(c.hue,72-(n>1?i/(n-1):0)*30);x.globalAlpha=.17;x.fill();x.globalAlpha=1});
+x.setLineDash([6/k,5/k]);bs.forEach((r,i)=>{x.beginPath();x.arc(c.x,c.y,r,0,7);x.strokeStyle=hsl(c.hue,40+(n>1?i/(n-1):0)*10);x.lineWidth=(i==0&&hi?2.6:1.5)/k;x.stroke()});x.setLineDash([]);
+if(lm){x.font=`bold ${11/k}px Arial`;x.textAlign='center';x.textBaseline='middle';bs.forEach((r,i)=>{const a=-Math.PI/4,px=c.x+r*Math.cos(a),py=c.y+r*Math.sin(a),t=String(Math.round(r*10)/10);x.lineWidth=3/k;x.strokeStyle='#fff';x.strokeText(t,px,py);x.fillStyle=hsl(c.hue,30);x.fillText(t,px,py)})}
+const hx=Math.sin(D*c.head),hy=-Math.cos(D*c.head),L=wrk(c),T=-.25*(c.t=='H'?c.max:c.boom),P=r=>[c.x+hx*r,c.y+hy*r];
+if(c.t=='H'){const t=P(T),e=P(c.max),q=P(L);x.strokeStyle='#222';x.lineWidth=4/k;x.beginPath();x.moveTo(...t);x.lineTo(...e);x.stroke();x.strokeStyle=hsl(c.hue,60);x.lineWidth=2/k;x.stroke();
+x.strokeStyle='#222';x.lineWidth=7/k;x.beginPath();x.moveTo(...t);x.lineTo(...P(T*.45));x.stroke();x.fillStyle='#fff';x.fillRect(q[0]-1.7,q[1]-1.7,3.4,3.4);x.strokeStyle='#111';x.lineWidth=1.5/k;x.strokeRect(q[0]-1.7,q[1]-1.7,3.4,3.4)}
+else{const a=P(rMin(c)),b=P(rMax(c)),q=P(L);x.strokeStyle=hsl(c.hue,55);x.globalAlpha=.45;x.lineWidth=8/k;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.globalAlpha=1;
+x.setLineDash([5/k,3/k]);x.strokeStyle='#222';x.lineWidth=2.5/k;x.beginPath();x.moveTo(c.x,c.y);x.lineTo(...q);x.stroke();x.setLineDash([]);
+x.fillStyle='#222';x.beginPath();x.moveTo(q[0]+hx*3.2,q[1]+hy*3.2);x.lineTo(q[0]-hy*2,q[1]+hx*2);x.lineTo(q[0]+hy*2,q[1]-hx*2);x.fill()}
+x.fillStyle='#111';x.fillRect(c.x-1.8,c.y-1.8,3.6,3.6);x.strokeStyle=hsl(c.hue,60);x.lineWidth=2/k;x.strokeRect(c.x-1.8,c.y-1.8,3.6,3.6);
+const h=P(L);x.beginPath();x.arc(h[0],h[1],1.8,0,7);x.fillStyle='#e85d75';x.fill();
+x.font=`bold ${13/k}px Arial`;x.textAlign='left';x.textBaseline='bottom';x.lineWidth=3.5/k;x.strokeStyle='#fff';const tt=c.name+' '+c.model+' ['+(c.t=='H'?'HAMMERHEAD':'LUFFING')+']';x.strokeText(tt,c.x+3,c.y-3);x.fillStyle='#111';x.fillText(tt,c.x+3,c.y-3)}
+function scaleBar(x,k,b){let L=[5,10,20,25,50,100,200].find(v=>v*k>=90)||200;const px=b.x0+14/k,py=b.y1-16/k;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(px-6/k,py-16/k,L+12/k+30/k,28/k);
+x.strokeStyle='#111';x.lineWidth=3/k;x.beginPath();x.moveTo(px,py);x.lineTo(px+L,py);x.moveTo(px,py-5/k);x.lineTo(px,py+5/k);x.moveTo(px+L,py-5/k);x.lineTo(px+L,py+5/k);x.stroke();
+x.fillStyle='#111';x.font=`bold ${11/k}px Arial`;x.textAlign='left';x.textBaseline='bottom';x.fillText(L+' m',px,py-6/k)}
+function drawBld(x,k){BLD.forEach(b=>{x.beginPath();b.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=SC[b.st];x.globalAlpha=b.st=='ctx'?.55:.7;x.fill();x.globalAlpha=1;x.strokeStyle='#333';x.lineWidth=1/k;x.stroke();
+if(b.lab&&k>.5){x.font=`bold ${11/k}px Arial`;x.textAlign='center';x.textBaseline='middle';const t=b.n.split(' (')[0]+' '+b.h.toFixed(0)+' m';x.lineWidth=3/k;x.strokeStyle='#fff';x.strokeText(t,b.cx,b.cy);x.fillStyle='#111';x.fillText(t,b.cx,b.cy)}})}
+function paint(x,k,b,ui){x.drawImage(BG.cv,0,0,BG.w*S.mpp,BG.h*S.mpp);if($('#env').checked){paintEnv(x,k);paintDyn(x,k)}drawBld(x,k);CR().forEach(c=>paintCrane(x,c,k,ui&&c.id==sel));
+if(ui)CL.forEach(c=>{x.beginPath();x.arc(c.x,c.y,5+2*Math.sin(Date.now()/130),0,7);x.strokeStyle='#ff4d6d';x.lineWidth=3/k;x.stroke();x.fillStyle='#ff4d6d66';x.fill()});scaleBar(x,k,b)}
+function analyse(){const all=SB.concat($('#oshow').checked?OB:[]),cr=CR();BLD=all.map(b=>{const pts=b.pts.slice(),n=b.pts.length,cx=b.pts.reduce((a,p)=>a+p[0],0)/n,cy=b.pts.reduce((a,p)=>a+p[1],0)/n;pts.push([cx,cy]);for(let i=0;i<n;i++){const p=b.pts[i],q=b.pts[(i+1)%n];pts.push([(p[0]+q[0])/2,(p[1]+q[1])/2])}
+let hit=0,near=false;const low=new Set(),who=new Set();pts.forEach(p=>{let ok=false;cr.forEach(c=>{const d=Math.hypot(c.x-p[0],c.y-p[1]);if(d<=rMax(c)+.01&&d>=rMin(c)-.01){ok=true;who.add(c.name);if(c.h<b.h+6)low.add(c.name)}});if(ok)hit++});
+cr.forEach(c=>{if(Math.hypot(c.x-cx,c.y-cy)<=rMax(c)+30)near=true});const f=hit/pts.length;
+return{...b,sp:pts,cx,cy,f,st:b.ctx||(b.osm&&!near)?'ctx':f>=.999&&!low.size?'ok':f>0?'part':'none',who:[...who],low:[...low]}});
+const L=BLD.filter(b=>b.st!='ctx').sort((a,b)=>b.h-a.h),n=k=>L.filter(b=>b.st==k).length;
+$('#rep').innerHTML=`<div class="small">Fully reached ${n('ok')} | Partly ${n('part')} | Not reached ${n('none')}</div>`+L.slice(0,10).map(b=>`<div><b style="color:${SC[b.st]}">&#9679;</b> ${b.n||'Building'} (${b.h.toFixed(0)} m): ${Math.round(b.f*100)}%<br><span class="small">${b.who.length?b.who.join(', '):'no crane in reach'}${b.low.length?' | hook too low: '+b.low.join(', '):''}</span></div>`).join('');renderSweep()}
+const pSeg=(px,py,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((px-s[0])*dx+(py-s[1])*dy)/l)),x=s[0]+dx*t,y=s[1]+dy*t;return{d:Math.hypot(px-x,py-y),x,y}};
+const jibSeg=c=>{const hx=Math.sin(D*c.head),hy=-Math.cos(D*c.head),len=c.t=='H'?c.max:wrk(c),T=-.25*(c.t=='H'?c.max:c.boom);return[c.x+hx*T,c.y+hy*T,c.x+hx*len,c.y+hy*len]};
+const hRange=c=>c.t=='H'?[c.h,c.h+2.5]:[c.h,c.h+c.boom*Math.sin(D*c.ang)+2];
+function clashes(){const cr=CR(),o=[];for(let i=0;i<cr.length;i++)for(let j=i+1;j<cr.length;j++){const a=jibSeg(cr[i]),b=jibSeg(cr[j]);let best={d:1e9};
+for(let t=0;t<=1.001;t+=1/40){const px=a[0]+(a[2]-a[0])*t,py=a[1]+(a[3]-a[1])*t,q=pSeg(px,py,b);if(q.d<best.d)best={d:q.d,x:(px+q.x)/2,y:(py+q.y)/2}}
+const A=hRange(cr[i]),B=hRange(cr[j]);if(best.d<3&&A[0]<B[1]&&B[0]<A[1])o.push({a:cr[i].name,b:cr[j].name,x:best.x,y:best.y})}return o}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
+function draw(){if(!BG)return;if(!sim)analyse();CL=clashes();const sg=CL.map(c=>c.a+c.b).join();if(sg!==lastCL){if(CL.length)toast('CLASH: '+CL.map(c=>c.a+' / '+c.b+' jibs overlap').join(', '));lastCL=sg}
+repaint();if(v3)r3()}
+function repaint(){if(!BG)return;const x=g2;x.setTransform(1,0,0,1,0,0);x.fillStyle='#0d0a1a';x.fillRect(0,0,c2.width,c2.height);x.setTransform(V.k,0,0,V.k,V.x,V.y);
+paint(x,V.k,{x0:-V.x/V.k,y1:(c2.height-V.y)/V.k},true);
+pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],5/V.k,0,7);x.fillStyle='#e85d75';x.fill()});if(pts.length==2){x.strokeStyle='#e85d75';x.lineWidth=2/V.k;x.beginPath();x.moveTo(...pts[0]);x.lineTo(...pts[1]);x.stroke()}}
+/* interaction 2D */
+const wp=e=>{const r=c2.getBoundingClientRect(),sx=(e.clientX-r.left)*dpr,sy=(e.clientY-r.top)*dpr;return[(sx-V.x)/V.k,(sy-V.y)/V.k,sx,sy]};
+c2.onpointerdown=e=>{const p=wp(e);c2.setPointerCapture(e.pointerId);
+if(mode){pts.push([p[0],p[1]]);if(pts.length==2){finish()}draw();return}
+const h=CR().find(c=>Math.hypot(c.x-p[0],c.y-p[1])<Math.max(4,12/V.k));
+if(h){sel=h.id;drag={c:h,dx:h.x-p[0],dy:h.y-p[1]};ui()}else drag={pan:1,sx:p[2],sy:p[3],vx:V.x,vy:V.y}};
+c2.onpointermove=e=>{if(!drag)return;const p=wp(e);if(drag.pan){V.x=drag.vx+p[2]-drag.sx;V.y=drag.vy+p[3]-drag.sy}else{drag.c.x=p[0]+drag.dx;drag.c.y=p[1]+drag.dy}draw()};
+c2.onpointerup=()=>{if(drag&&drag.c){ed();save()}drag=null};
+c2.onwheel=e=>{e.preventDefault();const p=wp(e),f=Math.exp(-e.deltaY*.0015);V.k*=f;V.x=p[2]-p[0]*V.k;V.y=p[3]-p[1]*V.k;draw()};
+/* scale tools */
+const sres=(t,c)=>{$('#sres').className='res '+(c||'');$('#sres').innerHTML=t};
+function setMode(m){mode=mode==m?null:m;pts=[];['cal','chk','meas'].forEach(k=>$('#'+k).classList.toggle('on',mode==k));if(mode)sres('Click the first point, then the second point.');draw()}
+$('#cal').onclick=()=>setMode('cal');$('#chk').onclick=()=>setMode('chk');$('#meas').onclick=()=>setMode('meas');
+function finish(){const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]),kd=+$('#kd').value;
+if(mode=='meas')sres(`Measured length: <b>${d.toFixed(2)} m</b> at the current scale.`);
+if(mode=='cal'&&kd>0){setMpp(S.mpp*kd/d);S.cal=true;sres(`Calibrated. 1 px = ${(S.mpp*1000).toFixed(0)} mm. Check it on a second dimension.`,'ok')}
+if(mode=='chk'&&kd>0){const e=(d-kd)/kd*100,a=Math.abs(e);sres(`Measured ${d.toFixed(2)} m against known ${kd} m: error <b>${e.toFixed(1)}%</b>.<br>${a<1?'In scale (under 1%).':a<3?'Roughly in scale, but check another dimension.':'NOT to scale. Calibrate before relying on radii.'}`,a<1?'ok':a<3?'warn':'bad')}
+const m=mode;mode=null;pts=[];['cal','chk','meas'].forEach(k=>$('#'+k).classList.remove('on'));save()}
+function setMpp(n){const f=n/S.mpp;S.sc.forEach(s=>s.cranes.forEach(c=>{c.x*=f;c.y*=f}));S.mpp=n;if(RAW.length)rebuildOSM();fit();ed();info()}
+function info(){$('#sres').dataset.s=1}
+$('#useS').onclick=()=>{if(!BG.pw){sres('This file has no paper size (it is an image). Use Calibrate instead.','warn');return}const N=+$('#sn').value,mmpx=BG.pw/BG.w;setMpp(mmpx*N/1000);S.cal=true;
+sres(`Applied 1:${N} on a ${BG.pw.toFixed(0)} mm wide sheet. <b>Now verify</b> with Check scale: plotted PDFs scaled to fit the page will not match the stated scale.`,'warn')};
+const PAPER=[['A0',1189,841],['A1',841,594],['A2',594,420],['A3',420,297],['A4',297,210]];
+async function loadPDF(buf,pg){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+const doc=await pdfjsLib.getDocument({data:buf}).promise;const page=await doc.getPage(Math.min(Math.max(1,pg),doc.numPages)),v1=page.getViewport({scale:1}),sc=2400/Math.max(v1.width,v1.height),v=page.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;
+await page.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;const wm=v1.width/72*25.4,hm=v1.height/72*25.4;
+const pp=PAPER.find(p=>(Math.abs(p[1]-wm)<4&&Math.abs(p[2]-hm)<4)||(Math.abs(p[2]-wm)<4&&Math.abs(p[1]-hm)<4));
+$('#paper').value=(pp?pp[0]:'custom')+` ${wm.toFixed(0)}x${hm.toFixed(0)}`;setBG(cv,'pdf',wm,hm);S.cal=false;sres('PDF loaded. Scale not set yet. Enter the stated scale and click Use stated scale, or Calibrate.','warn');fit()}
+let lastBuf=null;
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.type=='application/pdf'||/\.pdf$/i.test(f.name)){lastBuf=await f.arrayBuffer();loadPDF(lastBuf.slice(0),+$('#pg').value)}
+else{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const s=Math.min(1,2600/Math.max(im.width,im.height));cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);setBG(cv,f.name);$('#paper').value='image';S.cal=false;sres('Image loaded. Scale not set. Use Calibrate with a known distance.','warn');fit()};im.src=URL.createObjectURL(f)}};
+$('#pg').onchange=()=>{if(lastBuf)loadPDF(lastBuf.slice(0),+$('#pg').value)};
+/* UI: cranes */
+const FLD=(l,k,mn,mx,st,u)=>`<div><label>${l}${u?' ('+u+')':''}</label><input data-k="${k}" type="number" min="${mn}" max="${mx}" step="${st}"></div>`;
+function ui(){list();ed();tabs();draw()}
+function list(){$('#cl').innerHTML=CR().map(c=>`<div class="cr ${c.id==sel?'on':''}" data-i="${c.id}"><span class="sw" style="background:${hsl(c.hue,55)}"></span><b>${c.name}</b><span class="small">${c.model} (${c.t=='H'?'hammerhead':'luffing'})</span></div>`).join('');
+$('#cl').querySelectorAll('.cr').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;ui()})}
+function ed(){const c=CR().find(k=>k.id==sel);if(!c){$('#ed').innerHTML='';return}const H=c.t=='H';
+$('#ed').innerHTML=`<label>Name</label><input data-k="name" type="text"><label>Crane model</label><select data-k="model">${Object.keys(MODELS).map(m=>`<option ${m==c.model?'selected':''}>${m}</option>`).join('')}</select>
+<div class="g">${FLD('X','x',-1e4,1e4,.5,'m')}${FLD('Y','y',-1e4,1e4,.5,'m')}</div>
+<div class="g">${H?FLD('Max radius','max',10,120,1,'m')+FLD('Min radius','min',0,50,.5,'m')+FLD('Working radius (hook)','wr',1,c.max,1,'m'):FLD('Boom length','boom',10,100,1,'m')+FLD('Min angle','amin',0,80,1,'°')+FLD('Max angle','amax',20,89,1,'°')+FLD('Hook distance from mast','dist',1,200,.5,'m')}
+${FLD('Tower height (to jib)','h',10,250,1,'m')}${FLD('Jib to hook drop','drop',1,120,1,'m')}${FLD('Counter jib','cj',5,40,1,'m')}${FLD('Jib heading','head',0,359,1,'°')}${FLD('Radius band step','step',1,25,1,'m')}</div>
+<label>Colour (hue)</label><input data-k="hue" type="range" min="0" max="360"><div class="res" id="der"></div><div class="g"><button id="dup">Duplicate crane</button><button id="del">Delete crane</button></div>`;
+$('#ed').querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=k=='dist'?wrk(c).toFixed(1):c[k];i.onchange=i.oninput=()=>{let v=i.type=='number'||i.type=='range'?+i.value:i.value;
+if(k=='model'){const keep={x:c.x,y:c.y,name:c.name,head:c.head,hue:c.hue,id:c.id,step:c.step};Object.keys(c).forEach(q=>delete c[q]);Object.assign(c,MODELS[v],keep,{model:v});ed()}
+else if(k=='dist'){c.ang=Math.min(c.amax,Math.max(c.amin,Math.acos(Math.min(1,v/c.boom))/D))}
+else c[k]=v;der(c);list();draw();save()}});der(c);
+$('#dup').onclick=()=>{const n={...c,id:++nid,name:'TC'+(CR().length+1),x:c.x+15,y:c.y+15,hue:HUES[nid%6]};CR().push(n);sel=n.id;ui();save()};
+$('#del').onclick=()=>{S.sc[S.cur].cranes=CR().filter(k=>k!=c);sel=CR()[0]?.id;ui();save()}}
+function der(c){$('#der').innerHTML=`Radius range ${rMin(c).toFixed(1)} to ${rMax(c).toFixed(1)} m${c.t=='L'?`<br>Boom angle ${c.ang.toFixed(1)}° at hook distance ${wrk(c).toFixed(1)} m`:''}<br>Hook height now <b>${hookH(c).toFixed(1)} m</b><br>Rings: ${bands(c).map(r=>Math.round(r*10)/10).join(', ')}`}
+$('#addm').innerHTML=Object.keys(MODELS).map(m=>`<option>${m}</option>`).join('');
+$('#add').onclick=()=>{const k=mk($('#addm').value,BG.w*S.mpp/2,BG.h*S.mpp/2);CR().push(k);sel=k.id;ui();save()};
+$('#lab').onchange=draw;
+/* scenario tabs */
+function tabs(){$('#tabs').innerHTML=S.sc.map((s,i)=>`<button class="${i==S.cur?'on':''}" data-i="${i}" title="Double-click to rename">${s.name}</button>`).join('')+'<button id="ta">+ New</button><button id="td">Duplicate</button><button id="tx">Delete</button>';
+$('#sname').value=S.sc[S.cur].name;
+$('#tabs').querySelectorAll('[data-i]').forEach(b=>{b.onclick=()=>{if(sim)simStop();S.cur=+b.dataset.i;sel=CR()[0]?.id;ui()};b.ondblclick=()=>{$('#sname').focus();$('#sname').select()}});
+$('#ta').onclick=()=>{if(sim)simStop();S.sc.push({name:'Scenario '+(S.sc.length+1),cranes:[]});S.cur=S.sc.length-1;sel=null;ui();save()};
+$('#td').onclick=()=>{if(sim)simStop();const s=S.sc[S.cur];S.sc.push({name:s.name+' copy',cranes:s.cranes.map(c=>({...c,id:++nid}))});S.cur=S.sc.length-1;sel=CR()[0]?.id;ui();save()};
+$('#tx').onclick=()=>{if(S.sc.length<2)return;if(sim)simStop();S.sc.splice(S.cur,1);S.cur=0;sel=CR()[0]?.id;ui();save()}}
+$('#sname').oninput=e=>{S.sc[S.cur].name=e.target.value;const b=$('#tabs .on');if(b)b.textContent=e.target.value||'(unnamed)';save()};
+/* save / load */
+function save(){try{localStorage.setItem('cplan1',JSON.stringify({mpp:S.mpp,cal:S.cal,sc:S.sc,cur:S.cur,nid}))}catch(e){}}
+function restore(o){S.mpp=o.mpp;S.cal=o.cal;S.sc=o.sc;S.cur=o.cur;nid=o.nid||100;sel=CR()[0]?.id}
+$('#xsave').onclick=()=>dl(new Blob([JSON.stringify({mpp:S.mpp,cal:S.cal,sc:S.sc,cur:S.cur,nid})],{type:'application/json'}),'crane-scenarios.json');
+$('#xload').onclick=()=>$('#lf').click();$('#lf').onchange=async e=>{try{restore(JSON.parse(await e.target.files[0].text()));ui();fit()}catch(x){sres('Could not read that file.','bad')}};
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* exports */
+const rgb=(h,l)=>{const s=.8,a=s*Math.min(l/100,1-l/100),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l/100-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]};
+$('#xpdf').onclick=()=>{const W=3200,k=W/(BG.w*S.mpp),cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W*BG.h/BG.w);const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);paint(x,k,{x0:0,y1:BG.h*S.mpp},false);
+const P=new jspdf.jsPDF({orientation:'l',unit:'mm',format:'a3'}),sc=S.sc[S.cur];let w=400,h=w*cv.height/cv.width;if(h>205){h=205;w=h*cv.width/cv.height}
+P.setFont('helvetica','bold');P.setFontSize(16);P.text('TOWER CRANE PLANNER: '+sc.name,10,12);P.setFont('helvetica','normal');P.setFontSize(9);P.text('Tower Crane Planner for site logistics | Developed by Ar Design Atelier | '+new Date().toLocaleDateString()+(S.cal?'':' | SCALE NOT CALIBRATED'),10,17);
+P.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',10,21,w,h);let y=21+h+6;P.setFontSize(9);P.text('Buildings: green fully reached, amber partly reached or hook too low, red not reached, grey context.'+(OB.length?' Building data (c) OpenStreetMap contributors.':''),10,y);y+=6;
+sc.cranes.forEach(c=>{if(y>285)return;P.setFont('helvetica','bold');P.text(`${c.name}  ${c.model} (${c.t=='H'?'hammerhead':'luffing'})`,10,y);P.setFont('helvetica','normal');
+P.text(`Radius ${rMin(c).toFixed(1)}-${rMax(c).toFixed(1)} m, tower ${c.h} m, hook height ${hookH(c).toFixed(1)} m at ${wrk(c).toFixed(1)} m`,95,y);const bs=bands(c);let bx=10;y+=4;
+bs.forEach((r,i)=>{const col=rgb(c.hue,72-(bs.length>1?i/(bs.length-1):0)*30);P.setFillColor(col[0],col[1],col[2]);P.rect(bx,y-3,9,4.5,'F');P.text(String(Math.round(r*10)/10),bx+1,y+.5);bx+=10.5});y+=8});
+P.save(sc.name.replace(/\W+/g,'_')+'.pdf')};
+$('#xdxf').onclick=()=>{const Hm=BG.h*S.mpp,ln=[],L=[],ent=[],cs=CR();let n=0;
+const add=(...a)=>ln.push(...a),Y=y=>(Hm-y).toFixed(3);
+L.push('0\nLAYER\n2\nBUILDINGS\n70\n0\n62\n8\n6\nCONTINUOUS');BLD.forEach(b=>{ent.push('0\nLWPOLYLINE\n8\nBUILDINGS\n90\n'+b.pts.length+'\n70\n1\n'+b.pts.map(p=>'10\n'+p[0].toFixed(3)+'\n20\n'+Y(p[1])).join('\n'))});cs.forEach((c,i)=>{const col=[3,5,1,6,2,4][i%6];['RADIUS','JIB','LABEL'].forEach(t=>{L.push(`0\nLAYER\n2\n${c.name}_${t}\n70\n0\n62\n${col}\n6\nCONTINUOUS`)});
+bands(c).forEach(r=>{ent.push(`0\nCIRCLE\n8\n${c.name}_RADIUS\n6\nDASHED\n10\n${c.x.toFixed(3)}\n20\n${Y(c.y)}\n30\n0\n40\n${r.toFixed(3)}`);
+const a=Math.PI/4;ent.push(`0\nTEXT\n8\n${c.name}_LABEL\n10\n${(c.x+r*Math.cos(a)).toFixed(3)}\n20\n${Y(c.y-r*Math.sin(a)*-1*-1)}\n30\n0\n40\n2\n1\n${Math.round(r*10)/10}`)});
+const hx=Math.sin(D*c.head),hy=-Math.cos(D*c.head),Lw=wrk(c),T=-.25*(c.t=='H'?c.max:c.boom),line=(x1,y1,x2,y2,l)=>ent.push(`0\nLINE\n8\n${l}\n10\n${x1.toFixed(3)}\n20\n${Y(y1)}\n30\n0\n11\n${x2.toFixed(3)}\n21\n${Y(y2)}\n31\n0`);
+line(c.x+hx*T,c.y+hy*T,c.x+hx*Lw,c.y+hy*Lw,c.name+'_JIB');[[-1.8,-1.8,1.8,-1.8],[1.8,-1.8,1.8,1.8],[1.8,1.8,-1.8,1.8],[-1.8,1.8,-1.8,-1.8]].forEach(q=>line(c.x+q[0],c.y+q[1],c.x+q[2],c.y+q[3],c.name+'_JIB'));
+ent.push(`0\nTEXT\n8\n${c.name}_LABEL\n10\n${(c.x+3).toFixed(3)}\n20\n${Y(c.y-3)}\n30\n0\n40\n3\n1\n${c.name} ${c.model}`)});
+const d=`0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n6\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n2\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid\n72\n65\n73\n0\n40\n0\n0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n1.5\n49\n1\n49\n-.5\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n70\n${L.length}\n${L.join('\n')}\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${ent.join('\n')}\n0\nENDSEC\n0\nEOF\n`;
+dl(new Blob([d],{type:'application/dxf'}),S.sc[S.cur].name.replace(/\W+/g,'_')+'.dxf')};
+/* 3D */
+let rn=null,cam=null,sc3=null,sgp=null,cgp=null,sig3='',camKey='',RM=true,sun=null,inst=null,o3={th:.8,ph:1.0,r:260,tx:0,ty:40,tz:0};
+const FX={},PAL={glass:['#2a4d66','#a9d6ee','#16303f','#3f7fa6'],podium:['#b9bcc0','#6f7f8c','#7d8288','#35424d'],brick:['#b0604a','#cfd8de','#7a3f30','#2d3945'],beige:['#d6c9ae','#a9c3d3','#b3a687','#3a4d5c'],white:['#e9ebed','#9db6c6','#c4c8cc','#33485a']};
+function facade(k){if(FX[k])return FX[k];const[w,g1,mu,g2]=PAL[k],c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=w;x.fillRect(0,0,128,128);const gl=x.createLinearGradient(0,0,0,128);gl.addColorStop(0,g1);gl.addColorStop(1,g2);
+const m=k=='glass'?3:14;x.fillStyle=gl;x.fillRect(m,18,128-2*m,92);x.strokeStyle=mu;x.lineWidth=4;x.strokeRect(m,18,128-2*m,92);x.beginPath();x.moveTo(64,18);x.lineTo(64,110);x.stroke();x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(m,18);x.lineTo(72,18);x.lineTo(m,84);x.fill();
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/4.5,1/3.6);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return FX[k]=t}
+const M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.2,...o});
+const MAT={Y:M(0xf2b01e),W:M(0xdfe3e8),G:M(0x555a63),glass:M(0x9fd4ff,{metalness:.5}),hook:M(0xe85d75)},UNIT=new THREE.BoxGeometry(1,1,1),GC={},gc=(k,f)=>GC[k]||(GC[k]=f()),BC={ok:0x3fae94,part:0xd9a23a,none:0xcc4660,ctx:0x8a8fa0},DUM=new THREE.Object3D();
+function init3(){rn=new THREE.WebGLRenderer({canvas:c3,antialias:true});rn.setPixelRatio(dpr);rn.outputEncoding=THREE.sRGBEncoding;rn.shadowMap.enabled=true;cam=new THREE.PerspectiveCamera(40,1,1,4000);sc3=new THREE.Scene();sc3.background=new THREE.Color(0xcfe3f2);sc3.fog=new THREE.Fog(0xcfe3f2,600,2200);
+sc3.add(new THREE.HemisphereLight(0xffffff,0x7a8a70,.8));sun=new THREE.DirectionalLight(0xffffff,.95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sh=sun.shadow.camera;sh.left=sh.bottom=-230;sh.right=sh.top=230;sh.near=10;sh.far=1000;sun.shadow.bias=-.0005;sc3.add(sun,sun.target);
+let dn=false,pan=false,lx,ly;c3.oncontextmenu=e=>e.preventDefault();c3.onpointerdown=e=>{dn=true;pan=e.button==2||e.shiftKey;lx=e.clientX;ly=e.clientY;c3.setPointerCapture(e.pointerId)};c3.onpointerup=()=>dn=false;
+c3.onpointermove=e=>{if(!dn)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(pan){const el=cam.matrixWorld.elements,s=o3.r*.0016;o3.tx+=(-dx*el[0]+dy*el[4])*s;o3.ty=Math.max(0,o3.ty+(-dx*el[1]+dy*el[5])*s);o3.tz+=(-dx*el[2]+dy*el[6])*s}else{o3.th-=dx*.008;o3.ph=Math.max(.1,Math.min(1.55,o3.ph-dy*.006))}};
+c3.onwheel=e=>{e.preventDefault();o3.r=Math.max(20,Math.min(1500,o3.r*(1+e.deltaY*.001)))};
+(function loop(){requestAnimationFrame(loop);if(!v3)return;cam.position.set(o3.tx+o3.r*Math.sin(o3.ph)*Math.cos(o3.th),o3.ty+o3.r*Math.cos(o3.ph),o3.tz+o3.r*Math.sin(o3.ph)*Math.sin(o3.th));cam.lookAt(o3.tx,o3.ty,o3.tz);updateCars();rn.render(sc3,cam)})();resize()}
+function updateCars(){if(!inst)return;const t=performance.now()/1000;inst.l.forEach((c,i)=>{const q=c.rd?pose(c,t):{x:c.x,y:c.y,a:c.a};DUM.rotation.set(0,-q.a,0);DUM.position.set(q.x,.75,q.y);DUM.updateMatrix();inst.b.setMatrixAt(i,DUM.matrix);DUM.position.set(q.x-Math.cos(q.a)*.3,1.45,q.y-Math.sin(q.a)*.3);DUM.updateMatrix();inst.c.setMatrixAt(i,DUM.matrix)});inst.b.instanceMatrix.needsUpdate=inst.c.instanceMatrix.needsUpdate=true}
+function bar(g,a,b,t,m){const e=new THREE.Mesh(UNIT,m);e.scale.set(t,t,a.distanceTo(b));e.position.copy(a).add(b).multiplyScalar(.5);e.lookAt(b);e.castShadow=true;g.add(e)}
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function truss(g,p0,p1,w,hh,m,sec){const u=p1.clone().sub(p0),L=u.length();u.normalize();const up=new THREE.Vector3().crossVectors(V3(0,0,1),u).normalize(),at=(s,z,y)=>p0.clone().add(u.clone().multiplyScalar(s)).add(V3(0,0,z)).add(up.clone().multiplyScalar(y));
+bar(g,at(0,-w/2,0),at(L,-w/2,0),.22,m);bar(g,at(0,w/2,0),at(L,w/2,0),.22,m);bar(g,at(0,0,hh),at(L,0,hh),.22,m);
+for(let s=0,i=0;s<L-.1;s+=sec,i++){const e=Math.min(L,s+sec),z=i%2?w/2:-w/2;bar(g,at(s,z,0),at(e,0,hh),.1,m);bar(g,at(s,-z,0),at(e,0,hh),.1,m);bar(g,at(s,-w/2,0),at(s,w/2,0),.1,m)}}
+const TW={};function tower(H){if(!TW[H]){const g=new THREE.Group(),{Y,G,W}=MAT,w=1.8,sec=2.4,ch=[[-1,-1],[1,-1],[1,1],[-1,1]].map(a=>V3(a[0]*w/2,0,a[1]*w/2));ch.forEach(p=>bar(g,p,V3(p.x,H,p.z),.2,Y));
+for(let y=0,i=0;y<H-.1;y+=sec,i++){const y2=Math.min(H,y+sec);for(let f=0;f<4;f++){const a=ch[f],b=ch[(f+1)%4],q=i%2?[a,b]:[b,a];bar(g,V3(q[0].x,y,q[0].z),V3(q[1].x,y2,q[1].z),.09,Y);bar(g,V3(a.x,y,a.z),V3(b.x,y,b.z),.09,Y)}}
+const b=new THREE.Mesh(gc('base',()=>new THREE.BoxGeometry(5,1.4,5)),G);b.position.y=.7;g.add(b);const t=new THREE.Mesh(gc('top',()=>new THREE.CylinderGeometry(1.7,1.7,1.2,16)),W);t.position.y=H+.6;g.add(t);TW[H]=g}return TW[H].clone()}
+function crane3(c){const g=new THREE.Group(),{Y,W,G,glass,hook}=MAT,H=c.h;g.add(tower(H));const rot=new THREE.Group();g.add(rot);
+const cab=new THREE.Mesh(gc('cab',()=>new THREE.BoxGeometry(1.7,1.8,1.5)),glass);cab.position.set(1.4,H+1.9,1.4);rot.add(cab);
+const apexY=H+(c.t=='H'?10:8),cone=new THREE.Mesh(gc('cone'+(apexY-H),()=>new THREE.ConeGeometry(1.2,apexY-H-1.2,4)),Y);cone.position.y=(apexY+H+1.2)/2;cone.rotation.y=Math.PI/4;rot.add(cone);
+const apex=V3(0,apexY,0),y0=H+1.2;truss(rot,V3(0,y0,0),V3(-c.cj,y0,0),1.1,1.3,Y,2.4);
+for(let i=0;i<4;i++){const cw=new THREE.Mesh(gc('cw',()=>new THREE.BoxGeometry(1.6,2.2,2.2)),G);cw.position.set(-c.cj+1+i*1.7,y0-.5,0);cw.castShadow=true;rot.add(cw)}
+bar(rot,apex,V3(-c.cj,y0+.7,0),.07,W);let hx,hy;
+if(c.t=='H'){truss(rot,V3(0,y0,0),V3(c.max,y0,0),1.1,1.3,Y,2.6);bar(rot,apex,V3(c.max*.62,y0+1.3,0),.07,W);bar(rot,apex,V3(c.max*.95,y0+1.3,0),.07,W);
+const tr=new THREE.Mesh(gc('tr',()=>new THREE.BoxGeometry(1.8,.5,1.4)),G);tr.position.set(c.wr,y0-.3,0);rot.add(tr);hx=c.wr;hy=y0-.3}
+else{const a=c.ang*D,tip=V3(c.boom*Math.cos(a),y0+c.boom*Math.sin(a),0);truss(rot,V3(.5,y0,0),tip,1.1,1.0,Y,2.6);bar(rot,apex,tip,.07,W);bar(rot,apex,V3(tip.x*.5,(tip.y+y0)*.5+1.5,0),.07,W);hx=tip.x;hy=tip.y}
+bar(rot,V3(hx,hy,.4),V3(hx,hy-c.drop+1.2,.4),.06,G);bar(rot,V3(hx,hy,-.4),V3(hx,hy-c.drop+1.2,-.4),.06,G);const hk=new THREE.Mesh(gc('hk',()=>new THREE.BoxGeometry(1.1,1.2,.9)),hook);hk.position.set(hx,hy-c.drop+.6,0);rot.add(hk);
+rot.rotation.y=D*(90-c.head);g.position.set(c.x,0,c.y);const R=new THREE.Group();R.add(g);
+bands(c).forEach((r,i,a)=>{const l=72-(a.length>1?i/(a.length-1):0)*30,m=new THREE.Mesh(gc('d'+r,()=>new THREE.CircleGeometry(r,72)),gc('m'+c.hue+'_'+Math.round(l),()=>new THREE.MeshBasicMaterial({color:new THREE.Color(`hsl(${c.hue},80%,${l}%)`),transparent:true,opacity:.17,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(c.x,.3+.03*i,c.y);R.add(m)});
+const cy=new THREE.Mesh(gc('c'+rMax(c)+'_'+c.h,()=>new THREE.CylinderGeometry(rMax(c),rMax(c),c.h,64,1,true)),gc('mc'+c.hue,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(`hsl(${c.hue},80%,55%)`),transparent:true,opacity:.07,side:2,depthWrite:false})));cy.position.set(c.x,c.h/2,c.y);R.add(cy);return R}
+function groundTex(){const W=BG.w*S.mpp,sc=Math.min(1,2048/Math.max(BG.w,BG.h)),cv=document.createElement('canvas');cv.width=Math.round(BG.w*sc);cv.height=Math.round(BG.h*sc);const x=cv.getContext('2d');x.drawImage(BG.cv,0,0,cv.width,cv.height);const k=cv.width/W;x.setTransform(k,0,0,k,0,0);if($('#env').checked)paintEnv(x,k);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function b3s(){if(sgp){sgp.traverse(o=>{if(o.geometry&&o.geometry!==UNIT&&!Object.values(GC).includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.map&&o.material.map.image&&o.material.map.image.tagName=='CANVAS'&&!Object.values(FX).includes(o.material.map))o.material.map.dispose()});sc3.remove(sgp)}
+sgp=new THREE.Group();const W=BG.w*S.mpp,Hh=BG.h*S.mpp,gr=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshStandardMaterial({map:groundTex(),roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.set(W/2,0,Hh/2);gr.receiveShadow=true;sgp.add(gr);
+const edg=BLD.length<500,em=new THREE.LineBasicMaterial({color:0x222222});
+BLD.forEach(b=>{if(b.pts.length<3)return;if(b.model&&MOD){if(!MOD.geo){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(MOD.pos,3));g.computeVertexNormals();MOD.geo=g}const q=mxf(),mm=new THREE.Mesh(MOD.geo,M(0xc3ccd6,{roughness:.55,side:2}));mm.scale.set(q.sc,q.sc,q.sc);mm.position.set(q.cx,0,q.cy);mm.rotation.y=-q.r;mm.castShadow=mm.receiveShadow=true;sgp.add(mm);return}const sh=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(p[0],-p[1]))),geo=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+const tx=b.tx||(b.h>55?'glass':['white','beige','brick','podium'][Math.floor(b.cx*7+b.cy*3)%4&3]),mats=RM?[gc('roof',()=>M(0x8c8f93,{roughness:.9})),gc('fm'+tx,()=>M(0xffffff,{map:facade(tx),roughness:.35,metalness:tx=='glass'?.3:0}))]:M(BC[b.st],{roughness:.85}),m=new THREE.Mesh(geo,mats);
+m.castShadow=m.receiveShadow=true;if(edg&&!RM)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),em));sgp.add(m);
+if(RM&&b.st!='ctx'){const f=1.14,hs=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(b.cx+(p[0]-b.cx)*f,-(b.cy+(p[1]-b.cy)*f)))),h=new THREE.Mesh(new THREE.ShapeGeometry(hs),new THREE.MeshBasicMaterial({color:BC[b.st],transparent:true,opacity:.65,polygonOffset:true,polygonOffsetFactor:-2}));h.rotation.x=-Math.PI/2;h.position.y=.25;sgp.add(h)}});
+inst=null;if($('#env').checked){const tr=ALL('trees');if(tr.length){const tk=new THREE.InstancedMesh(gc('trunk',()=>new THREE.CylinderGeometry(.25,.35,3,6)),gc('mtr',()=>M(0x6b4a2f)),tr.length),cn=new THREE.InstancedMesh(gc('canopy',()=>new THREE.IcosahedronGeometry(1,1)),gc('mcn',()=>M(0x4f8a45,{roughness:.9})),tr.length);
+tr.forEach((t,i)=>{DUM.rotation.set(0,0,0);DUM.position.set(t.x,1.5,t.y);DUM.scale.set(1,1,1);DUM.updateMatrix();tk.setMatrixAt(i,DUM.matrix);DUM.position.set(t.x,3+t.r*.8,t.y);DUM.scale.set(t.r,t.r*1.1,t.r);DUM.updateMatrix();cn.setMatrixAt(i,DUM.matrix)});DUM.scale.set(1,1,1);tk.castShadow=cn.castShadow=true;tk.frustumCulled=cn.frustumCulled=false;sgp.add(tk,cn)}
+const l=ALL('parked').concat(ALL('cars'));if(l.length){const b=new THREE.InstancedMesh(gc('cb',()=>new THREE.BoxGeometry(4.4,.9,1.9)),gc('cbm',()=>M(0xffffff,{roughness:.35,metalness:.5})),l.length),cc=new THREE.InstancedMesh(gc('cc',()=>new THREE.BoxGeometry(2.3,.75,1.65)),gc('ccm',()=>M(0x22313f,{roughness:.2,metalness:.6})),l.length);
+l.forEach((c,i)=>b.setColorAt(i,new THREE.Color(c.c)));b.instanceColor.needsUpdate=true;b.frustumCulled=cc.frustumCulled=false;b.castShadow=true;sgp.add(b,cc);inst={b,c:cc,l}}}
+sc3.add(sgp);sun.position.set(W/2+150,230,Hh/2+90);sun.target.position.set(W/2,0,Hh/2);
+const ck=BG.name+S.mpp;if(ck!==camKey){camKey=ck;frame()}}
+function frame(){const W=BG.w*S.mpp,Hh=BG.h*S.mpp,mh=Math.max(40,...CR().map(c=>c.h),...BLD.map(b=>b.h));o3.tx=W/2;o3.tz=Hh/2;o3.ty=mh*.45;o3.r=Math.max(W,Hh,mh*2.4)*.85;o3.th=.8;o3.ph=1.0}
+function r3(){if(!rn)init3();const sg=BLD.length+'|'+BLD.map(b=>b.st[0]).join('')+'|'+S.mpp+BG.name+RM+(MOD?$('#mox').value+$('#moy').value+$('#mrot').value+$('#msc').value+MOD.name:'')+$('#env').checked+ALL('trees').length+ALL('cars').length;if(sg!==sig3){b3s();sig3=sg}
+if(cgp)sc3.remove(cgp);cgp=new THREE.Group();CR().forEach(c=>cgp.add(crane3(c)));CL.forEach(c=>{const m=new THREE.Mesh(gc('cl',()=>new THREE.SphereGeometry(4,16,12)),gc('clm',()=>new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.6})));m.position.set(c.x,Math.max(...CR().map(k=>k.h))+4,c.y);cgp.add(m)});sc3.add(cgp)}
+function show(v){v3=v;c3.style.display=v?'block':'none';c2.style.display=v?'none':'block';$('#v2').classList.toggle('on',!v);$('#v3').classList.toggle('on',v);if(v){if(!rn)init3();else resize()}else draw()}
+$('#v2').onclick=()=>show(false);$('#v3').onclick=()=>show(true);$('#fit').onclick=()=>{if(v3)frame();else fit()};
+$('#rm').onclick=()=>{RM=!RM;$('#rm').classList.toggle('on',RM);$('#rm').textContent=RM?'Realistic':'Reach colours';if(v3)draw()};$('#env').onchange=draw;
+/* radius sweep */
+let sw=null;
+const sweepRadii=c=>{const a=c.t=='H'?c.max:c.boom*Math.cos(D*c.amin),b=rMin(c),s=Math.max(1,c.step),o=[];for(let r=Math.ceil(b/s)*s;r<a-.01;r+=s)o.push(r);o.push(a);return o};
+const covOf=b=>{const cr=CR();let h=0;b.sp.forEach(p=>{if(cr.some(c=>{const d=Math.hypot(c.x-p[0],c.y-p[1]);return d<=rMax(c)+.01&&d>=rMin(c)-.01}))h++});return h/b.sp.length};
+function renderSweep(){const c=CR().find(k=>k.id==sel),el=$('#swt');if(!c){el.innerHTML='';return}const T=BLD.filter(b=>b.st!='ctx').sort((a,b)=>b.h-a.h).slice(0,6),cap0=c.cap,radii=sweepRadii(c),hi=cap0||radii[radii.length-1];
+const rows=radii.map(r=>{c.cap=r;const cv=T.map(covOf),cl=CR().filter(o=>{if(o===c)return false;const A=hRange(c),B=hRange(o);return Math.hypot(o.x-c.x,o.y-c.y)<r+rMax(o)&&A[0]<B[1]&&B[0]<A[1]}).map(o=>o.name);return`<tr class="${Math.abs(r-hi)<.01?'cur':''}"><td><b>${Math.round(r*10)/10}</b></td>${cv.map(f=>`<td style="background:${f>=.999?'#2bd4a855':f>0?'#f5b94255':'#ff4d6d44'}">${Math.round(f*100)}%</td>`).join('')}<td style="color:${cl.length?'#ff4d6d':'#8f88aa'}">${cl.length?cl.join(', '):'none'}</td></tr>`});c.cap=cap0;
+el.innerHTML=`<div class="small">${c.name}: ${c.cap?'<b>radius cap '+Math.round(c.cap*10)/10+' m</b>':'full radius range'}. Percent of each building inside the radius, other cranes unchanged.</div><table class="sw"><tr><th>R (m)</th>${T.map(b=>`<th>${(b.n||'Bldg').split(' (')[0].replace('Tower ','Twr ')}</th>`).join('')}<th>Clash risk</th></tr>${rows.join('')}</table>`}
+function sweepStart(){const c=CR().find(k=>k.id==sel);if(!c)return;if(sim)simStop();const rows=sweepRadii(c);let i=0;sw={c,prev:c.cap};$('#swb').textContent='Stop sweep';c.cap=rows[0];draw();sw.t=setInterval(()=>{i++;if(i>=rows.length){sweepStop();return}c.cap=rows[i];draw()},1100)}
+function sweepStop(){if(!sw)return;clearInterval(sw.t);sw.c.cap=sw.prev;sw=null;$('#swb').textContent='Run radius sweep';draw()}
+$('#swb').onclick=()=>sw?sweepStop():sweepStart();
+/* 3D model import */
+let MOD=null;const mres=(t,c)=>{$('#mres').className='res '+(c||'');$('#mres').innerHTML=t};
+const loadScript=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('could not load '+u));document.head.appendChild(e)});
+function hull(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];P.forEach(p=>{while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+function setModel(pos,name){let mn=1e9,mx=-1e9;for(let i=1;i<pos.length;i+=3){if(pos[i]<mn)mn=pos[i];if(pos[i]>mx)mx=pos[i]}for(let i=1;i<pos.length;i+=3)pos[i]-=mn;
+const st=Math.max(1,Math.floor(pos.length/3/20000)),P=[];for(let i=0;i<pos.length;i+=3*st)P.push([pos[i],pos[i+2]]);MOD={pos,name:name.replace(/\.\w+$/,''),h:mx-mn,hull:hull(P),geo:null};placeModel();
+mres(`Loaded ${name}: ${(pos.length/9).toLocaleString()} triangles, height ${(mx-mn).toFixed(1)} m (before units). Set Units, Offset and Rotate to place it. Its footprint is used for the reach check.`,'ok')}
+const mxf=()=>({cx:BG.w*S.mpp/2+(+$('#mox').value||0),cy:BG.h*S.mpp/2+(+$('#moy').value||0),sc:+$('#msc').value||1,r:D*(+$('#mrot').value||0)});
+function placeModel(){SB=SB.filter(b=>!b.model);if(!MOD){draw();return}const{cx,cy,sc,r}=mxf(),c=Math.cos(r),s=Math.sin(r);
+SB.push({n:MOD.name,pts:MOD.hull.map(p=>[cx+p[0]*sc*c-p[1]*sc*s,cy+p[0]*sc*s+p[1]*sc*c]),h:MOD.h*sc,lab:1,model:1});draw()}
+async function loadIFC(f){mres('Loading the IFC engine and reading the model. Large files can take a minute...');await loadScript('https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/web-ifc-api-iife.js');
+const api=new WebIFC.IfcAPI();api.SetWasmPath('https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/');await api.Init();const id=api.OpenModel(new Uint8Array(await f.arrayBuffer())),out=[];
+api.StreamAllMeshes(id,m=>{for(let i=0;i<m.geometries.size();i++){const g=m.geometries.get(i),geo=api.GetGeometry(id,g.geometryExpressID),v=api.GetVertexArray(geo.GetVertexData(),geo.GetVertexDataSize()),ix=api.GetIndexArray(geo.GetIndexData(),geo.GetIndexDataSize()),t=g.flatTransformation;
+for(let j=0;j<ix.length;j++){const o=ix[j]*6,x=v[o],y=v[o+1],z=v[o+2];out.push(t[0]*x+t[4]*y+t[8]*z+t[12],t[2]*x+t[6]*y+t[10]*z+t[14],-(t[1]*x+t[5]*y+t[9]*z+t[13]))}geo.delete()}});api.CloseModel(id);if(!out.length)throw new Error('no geometry found');setModel(new Float32Array(out),f.name)}
+async function loadGLB(f){await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');const buf=await f.arrayBuffer();
+new THREE.GLTFLoader().parse(buf,'',g=>{const out=[],v=new THREE.Vector3();g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,ix=o.geometry.index,push=i=>{v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);out.push(v.x,v.y,v.z)};if(ix)for(let i=0;i<ix.count;i++)push(ix.getX(i));else for(let i=0;i<p.count;i++)push(i)});
+if(!out.length){mres('No meshes found in that file.','bad');return}setModel(new Float32Array(out),f.name)},e=>mres('Could not read the model ('+(e.message||e)+')','bad'))}
+$('#mfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const x=f.name.split('.').pop().toLowerCase();
+try{if(x=='ifc')await loadIFC(f);else if(x=='glb'||x=='gltf')await loadGLB(f);else mres('NWC, NWD and NWF are closed Autodesk formats, so they cannot be opened here. In Navisworks use File, Export Scene and save as FBX, or export IFC from the original Revit or CAD model. Convert FBX to GLB with Blender, then load the GLB here.','warn')}
+catch(err){mres('Could not load the model: '+(err.message||err)+'. This needs internet (the reader loads from a CDN) and does not work in preview windows that block outside requests.','bad')}};
+['mox','moy','mrot','msc'].forEach(i=>$('#'+i).onchange=placeModel);$('#mclr').onclick=()=>{MOD=null;placeModel();mres('Model removed.')};
+/* simulation */
+const simBtn=$('#sim');
+function simStart(){CR().forEach(c=>c._b={head:c.head,wr:c.wr,ang:c.ang});sim=true;t0=performance.now();simBtn.textContent='Stop simulation';simBtn.classList.add('on');requestAnimationFrame(simLoop)}
+function simStop(){sim=false;CR().forEach(c=>{if(c._b){Object.assign(c,c._b);delete c._b}});simBtn.textContent='Play simulation';simBtn.classList.remove('on');ui()}
+function simLoop(){if(!sim)return;const t=(performance.now()-t0)/1000*(+$('#spd').value);CR().forEach((c,i)=>{const b=c._b;if(!b)return;c.head=(b.head+t*(7+i*3))%360;
+if(c.t=='H')c.wr=c.min+1+(c.max-c.min-1)*(.5+.5*Math.sin(t*.45+i));else c.ang=c.amin+(c.amax-c.amin)*(.5+.5*Math.sin(t*.35+i*1.7))});draw();requestAnimationFrame(simLoop)}
+simBtn.onclick=()=>sim?simStop():simStart();
+/* OpenStreetMap (free, no key) */
+const omsg=(t,c)=>{$('#ores').className='res '+(c||'');$('#ores').innerHTML=t};
+const OV=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+function parseEl(els,lat,lon){const cl=Math.cos(lat*D),xy=g=>[(g.lon-lon)*111320*cl,-(g.lat-lat)*110574];RAW=[];RRAW={roads:[],areas:[]};
+els.forEach(e=>{if(!e.geometry||e.geometry.length<2)return;const t=e.tags||{},pts=e.geometry.map(xy);
+if(t.building){let h=parseFloat(t.height);if(!(h>0)){const l=parseFloat(t['building:levels']);h=l>0?l*3.4:(t.building=='house'?7:12)}if(pts.length>3&&RAW.length<2500)RAW.push({n:t.name||'',h,pts})}
+else if(t.highway&&RW[t.highway])RRAW.roads.push({pts,w:RW[t.highway]});else if(t.natural=='water'||t.leisure=='park')RRAW.areas.push({pts,k:t.natural=='water'?'water':'park'})})}
+function rebuildOSM(){const cx=BG.w*S.mpp/2+(+$('#oox').value||0),cy=BG.h*S.mpp/2+(+$('#ooy').value||0),r=D*(+$('#orot').value||0),c=Math.cos(r),s=Math.sin(r),T=p=>[cx+p[0]*c-p[1]*s,cy+p[0]*s+p[1]*c];
+OB=RAW.map(b=>({n:b.n,h:b.h,osm:1,pts:b.pts.map(T)}));OENV={roads:RRAW.roads.slice(0,600).map(r=>mkRoad(r.pts.map(T),r.w)),areas:RRAW.areas.map(a=>({k:a.k,pts:a.pts.map(T)})),trees:[],parked:[],cars:[]};seed=5;spawn(OENV);draw()}
+async function loadOSM(){const lat=+$('#olat').value,lon=+$('#olon').value,R=Math.min(800,Math.max(50,+$('#orad').value||300));omsg('Loading map data...');
+const q=`[out:json][timeout:25];(way["building"](around:${R},${lat},${lon});way["highway"](around:${R},${lat},${lon});way["natural"="water"](around:${R},${lat},${lon});way["leisure"="park"](around:${R},${lat},${lon}););out geom;`;let err='';
+for(const u of OV){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),22000),r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});clearTimeout(to);if(!r.ok)throw new Error('server '+r.status);const j=await r.json();parseEl(j.elements,lat,lon);rebuildOSM();
+omsg(`Loaded ${RAW.length} buildings, ${RRAW.roads.length} roads and ${RRAW.areas.length} parks or water areas. Heights come from map tags or a default of 12 m. Use Offset and Rotate to line them up with your drawing.`,RAW.length?'ok':'warn');return}catch(e){err=e.message||String(e)}}
+omsg('Could not reach any OpenStreetMap server ('+err+'). This needs an internet connection and a hosted page, so it does not work in the Claude preview. Run it from your own Vercel site, or export GeoJSON from overpass-turbo.eu and use Load GeoJSON file.','bad')}
+function fromGeo(j){const lat=+$('#olat').value,lon=+$('#olon').value,els=[];(j.features||[]).forEach(f=>{const g=f.geometry;if(!g)return;let c=g.type=='Polygon'?g.coordinates[0]:g.type=='MultiPolygon'?g.coordinates[0][0]:g.type=='LineString'?g.coordinates:null;if(c)els.push({geometry:c.map(q=>({lon:q[0],lat:q[1]})),tags:f.properties&&f.properties.tags?f.properties.tags:f.properties||{}})});parseEl(els,lat,lon);rebuildOSM();omsg(`Loaded ${RAW.length} buildings and ${RRAW.roads.length} roads from the file, centred on the latitude and longitude above.`,RAW.length?'ok':'warn')}
+$('#oload').onclick=loadOSM;$('#ogjb').onclick=()=>$('#ogj').click();$('#ogj').onchange=async e=>{try{fromGeo(JSON.parse(await e.target.files[0].text()))}catch(x){omsg('Could not read that GeoJSON file.','bad')}};
+$('#oclr').onclick=()=>{RAW=[];OB=[];RRAW={roads:[],areas:[]};OENV={roads:[],areas:[],trees:[],parked:[],cars:[]};omsg('Loaded map data cleared.');draw()};
+['oox','ooy','orot'].forEach(i=>$('#'+i).onchange=()=>{if(RAW.length)rebuildOSM()});$('#oshow').onchange=draw;
+$('#gh').onclick=()=>{const b=$('#gbody');b.hidden=!b.hidden;$('#gh').textContent=b.hidden?'show':'hide'};
+$('#sampleBtn').onclick=()=>{if(sim)simStop();demo();$('#paper').value='n/a';sres('Sample project loaded.','ok');ui();fit()};
+/* start */
+demo();
+new ResizeObserver(resize).observe($('#cvs'));resize();fit();ui();setInterval(()=>{if(!v3&&!sim&&!drag&&!sw&&!mode&&$('#env').checked&&ENV.cars.length)repaint()},110);
+</script></body></html>
