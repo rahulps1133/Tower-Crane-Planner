@@ -27,9 +27,10 @@ button{cursor:pointer;background:#17122b}button:hover{border-color:var(--teal)}b
 #tabs button{width:auto;border-radius:6px 6px 0 0;border-bottom:0;white-space:nowrap}#tabs button.on{background:#2bb8c433;border-color:var(--teal)}
 footer{padding:4px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
 table.sw{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}table.sw td,table.sw th{border:1px solid var(--line);padding:2px 3px;text-align:center}table.sw tr.cur td{outline:2px solid var(--mint)}
+#hud2{position:absolute;left:12px;top:12px;display:none;background:#0b0816ee;border:1px solid var(--teal);border-radius:10px;padding:8px 10px;font-size:13px;max-width:70%}.chip{display:inline-block;border-radius:12px;padding:1px 8px;margin:3px 4px 0 0;color:#111;font-weight:700;font-size:12px}.chipbad{margin-top:6px;color:#ff4d6d;font-weight:700}
 .guide{border:1px solid var(--teal);background:#2bb8c412;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:6px}.guide ol{margin:6px 0 8px 18px}.guide li{margin-bottom:2px}
 #tabrow{display:flex;align-items:flex-end;gap:10px;border-top:1px solid var(--line);background:#07050f;padding:4px 8px}#tabrow #tabs{flex:1;border:0;padding:0}#tabrow input{width:210px;margin-bottom:2px}
-#toasts{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}.toast{background:#ff4d6d;color:#1a0008;font-weight:700;padding:8px 12px;border-radius:8px}
+#toasts{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}.toast.info{background:#2bb8c4;color:#02161a}.toast{background:#ff4d6d;color:#1a0008;font-weight:700;padding:8px 12px;border-radius:8px}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:auto 70vh}aside{max-height:46vh}}
 </style></head><body>
 <header><img src="logo.jpg" alt="Ar Design Atelier logo"><div><h1>TOWER CRANE PLANNER</h1><div class="sub">Reach, radius and clash planning for site logistics</div></div></header>
@@ -46,21 +47,21 @@ table.sw{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}tab
 <h2>2. Map data (free, OpenStreetMap)</h2>
 <div class="g"><div><label>Latitude</label><input id="olat" value="25.2050"></div><div><label>Longitude</label><input id="olon" value="55.3460"></div></div>
 <div class="g3"><div><label>Radius (m)</label><input id="orad" type="number" value="300"></div><div><label>Offset X (m)</label><input id="oox" type="number" value="0"></div><div><label>Offset Y (m)</label><input id="ooy" type="number" value="0"></div></div>
-<div class="g"><div><label>Rotate (deg)</label><input id="orot" type="number" value="0"></div><div><label>&nbsp;</label><button id="oload">Load buildings</button></div></div>
+<div class="g"><div><label>Rotate (deg)</label><input id="orot" type="number" value="0"></div><div><label>&nbsp;</label><button id="oload">Load map data</button></div></div><button id="satb" style="margin-top:6px">Satellite background + buildings (Esri + OSM)</button><div class="small">Satellite imagery (c) Esri, Maxar, Earthstar Geographics. Free for light use with credit.</div>
 <div class="g" style="margin-top:6px"><button id="oclr">Clear loaded map</button><button id="ogjb">Load GeoJSON file</button></div><input type="file" id="ogj" accept=".geojson,.json" style="display:none"><div class="res" id="ores">Loads buildings, roads, parks and water around the coordinate, with traffic and trees. Needs internet and a hosted page (it fails in preview windows). Data (c) OpenStreetMap contributors.</div>
 <h2>3. 3D model import (IFC / GLB)</h2>
 <input type="file" id="mfile" accept=".ifc,.glb,.gltf,.nwc,.nwd,.nwf">
 <div class="g3"><div><label>Units</label><select id="msc"><option value="1">metres</option><option value="0.001">millimetres</option><option value="0.3048">feet</option></select></div><div><label>Offset X (m)</label><input id="mox" type="number" value="0"></div><div><label>Offset Y (m)</label><input id="moy" type="number" value="0"></div></div>
 <div class="g"><div><label>Rotate (deg)</label><input id="mrot" type="number" value="0"></div><div><label>&nbsp;</label><button id="mclr">Remove model</button></div></div>
-<div class="res" id="mres">IFC and GLB load in your browser. NWC and NWD cannot be read by any free browser tool: export IFC or FBX from Navisworks or the source model first.</div>
+<label style="display:flex;gap:6px"><input type="checkbox" id="msur"> Use as surrounding (3D only, no reach check)</label><div class="res" id="mres">IFC and GLB load in your browser. NWC and NWD cannot be read by any free browser tool: export IFC or FBX from Navisworks or the source model first.</div>
 <h2>4. Cranes</h2>
-<div class="g"><select id="addm"></select><button id="add">Add crane</button></div><div id="cl"></div><div id="ed"></div>
+<label>New crane: choose a model, then click Add</label><div class="g"><select id="addm"></select><button id="add">Add crane</button></div><div id="cl"></div><div id="ed"></div>
 <h2>5. Display</h2><label style="display:flex;gap:6px"><input type="checkbox" id="lab" checked> Radius labels</label><label style="display:flex;gap:6px"><input type="checkbox" id="oshow" checked> Show loaded map data</label><label style="display:flex;gap:6px"><input type="checkbox" id="env" checked> Show surroundings (roads, trees, cars)</label><h2>6. Reach check</h2><div id="rep" class="rep"></div><h2>7. Radius sweep</h2><div class="small">For the selected crane: how much of each building is reached at every radius step, and where its reach could clash with another crane.</div><button id="swb" style="margin-top:6px">Run radius sweep</button><div id="swt" class="rep"></div>
 <div class="small" style="margin-top:8px">Crane radius data is indicative. Check every model against the manufacturer load chart before use.</div>
 </aside>
-<div id="stage"><div id="tb"><button id="v2" class="on">2D plan</button><button id="v3">3D view</button><button id="rm" class="on">Realistic</button><button id="fit">Fit</button><button id="sim">Play simulation</button><span class="small">Speed</span><input id="spd" type="range" min="0.3" max="3" step="0.1" value="1" style="width:90px"><span class="sp"></span>
+<div id="stage"><div id="tb"><button id="v2" class="on">2D plan</button><button id="v3">3D view</button><button id="rm" class="on">Realistic</button><button id="fit">Fit</button><button id="sim">Play simulation</button><button id="swb2">Radius sweep</button><span class="small">Speed</span><input id="spd" type="range" min="0.3" max="3" step="0.1" value="1" style="width:90px"><span class="sp"></span>
 <button id="xpdf">Export PDF</button><button id="xdxf">Export DXF</button><button id="xsave">Save file</button><button id="xload">Load file</button><input type="file" id="lf" accept=".json" style="display:none"></div>
-<div id="cvs"><canvas id="c2"></canvas><canvas id="c3" style="display:none"></canvas><div id="toasts"></div></div>
+<div id="cvs"><canvas id="c2"></canvas><canvas id="c3" style="display:none"></canvas><div id="hud2"></div><div id="toasts"></div></div>
 <div id="tabrow"><div id="tabs"></div><input id="sname" placeholder="Scenario name" aria-label="Scenario name"></div></div>
 </main>
 <footer>Tower Crane Planner for site logistics | Developed by Ar Design Atelier</footer>
@@ -82,11 +83,11 @@ let SB=[],RAW=[],OB=[],BLD=[],CL=[],lastCL="",sim=false,t0=0;
 const SC={ok:"#2bd4a8",part:"#f5b942",none:"#ff4d6d",ctx:"#8a8fa0"};
 function mk(m,x,y){const cr=CR?(S.sc[S.cur]?CR().length:0):0;return{id:++nid,name:'TC'+(cr+1),model:m,x,y,head:0,step:5,hue:HUES[nid%6],...MODELS[m]}}
 /* sample project */
-function sample(){const c=document.createElement('canvas');c.width=2000;c.height=1400;const g=c.getContext('2d'),P=6.6667;g.fillStyle='#86ad6f';g.fillRect(0,0,2000,1400);
-let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<260;i++){g.fillStyle=`rgba(${r()<.5?'60,110,50':'150,185,110'},.10)`;g.beginPath();g.arc(r()*2000,r()*1400,20+r()*70,0,7);g.fill()}
-g.fillStyle='#d6d3ca';g.fillRect(28*P,50*P,164*P,84*P);g.fillRect(98*P,134*P,24*P,50*P);g.fillStyle='#55585d';g.fillRect(66*P,146*P,88*P,34*P);g.strokeStyle='#cfcfc8';g.lineWidth=1.5;
-for(let x=68;x<=152;x+=3.1){g.beginPath();g.moveTo(x*P,148*P);g.lineTo(x*P,158*P);g.moveTo(x*P,165*P);g.lineTo(x*P,175*P);g.stroke()}
-g.fillStyle='rgba(255,255,255,.7)';g.font='bold 22px Arial';g.fillText('SAMPLE SITE: procedural demo map, not a real location',30,1380);return c}
+function sample(){const c=document.createElement('canvas');c.width=2500;c.height=1750;const g=c.getContext('2d'),P=5;g.fillStyle='#86ad6f';g.fillRect(0,0,2500,1750);
+let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<420;i++){g.fillStyle=`rgba(${r()<.5?'60,110,50':'150,185,110'},.10)`;g.beginPath();g.arc(r()*2500,r()*1750,20+r()*80,0,7);g.fill()}
+g.fillStyle='#d6d3ca';g.fillRect(128*P,120*P,164*P,84*P);g.fillRect(198*P,204*P,24*P,50*P);g.fillStyle='#55585d';g.fillRect(166*P,216*P,88*P,34*P);g.strokeStyle='#cfcfc8';g.lineWidth=1.5;
+for(let x=168;x<=252;x+=3.1){g.beginPath();g.moveTo(x*P,218*P);g.lineTo(x*P,228*P);g.moveTo(x*P,235*P);g.lineTo(x*P,245*P);g.stroke()}
+g.fillStyle='rgba(255,255,255,.7)';g.font='bold 24px Arial';g.fillText('SAMPLE SITE: procedural demo map, not a real location',30,1725);return c}
 let ENV={roads:[],areas:[],trees:[],parked:[],cars:[]},OENV={roads:[],areas:[],trees:[],parked:[],cars:[]},RRAW={roads:[],areas:[]},seed=7;
 const RW={motorway:16,trunk:14,primary:13,secondary:11,tertiary:9,residential:7,unclassified:7,service:4,living_street:6},COLS=['#c0392b','#2c3e50','#ecf0f1','#7f8c8d','#2980b9','#f1c40f','#27ae60','#1a1a1a'];
 const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ALL=k=>ENV[k].concat($('#oshow').checked?OENV[k]:[]);
@@ -97,24 +98,26 @@ function nearB(x,y,m){return SB.concat(OB).some(b=>{if(!b.bb){const X=b.pts.map(
 function nearR(x,y,m,E){return E.roads.some(r=>{for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],b=r.pts[i+1];if(pSeg(x,y,[a[0],a[1],b[0],b[1]]).d<r.w/2+m)return true}return false})}
 function spawn(E){E.cars=[];E.trees=[];E.roads.forEach(r=>{if(r.w<6||r.len<30)return;const n=Math.min(8,Math.floor(r.len/30));for(let i=0;i<n&&E.cars.length<40;i++)E.cars.push({rd:r,s:rnd()*r.len,v:(i%2?-1:1)*(5+rnd()*4),c:COLS[Math.floor(rnd()*8)]});
 for(let s=10;s<r.len&&E.trees.length<350;s+=22)[1,-1].forEach(sg=>{if(rnd()<.55){const p=poseAt(r,s,0),x=p.x+p.nx*sg*(r.w/2+4),y=p.y+p.ny*sg*(r.w/2+4);if(!nearB(x,y,2))E.trees.push({x,y,r:2.2+rnd()*1.6})}})})}
-function paintEnv(x,k){ALL('areas').forEach(a=>{x.beginPath();a.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=a.k=='water'?'#5f9fcf':'#8dbb77';x.fill();if(a.k=='water'){x.strokeStyle='#d9e8f2';x.lineWidth=1.2/k;x.stroke()}});
+function paintEnv(x,k){if(BG.sat)return;ALL('areas').forEach(a=>{x.beginPath();a.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=a.k=='water'?'#5f9fcf':'#8dbb77';x.fill();if(a.k=='water'){x.strokeStyle='#d9e8f2';x.lineWidth=1.2/k;x.stroke()}});
 const R=ALL('roads'),path=r=>{x.beginPath();r.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]))};x.lineCap=x.lineJoin='round';
 R.forEach(r=>{path(r);x.strokeStyle='#d8d6cf';x.lineWidth=r.w+(r.w>5?6:1.5);x.stroke()});R.forEach(r=>{path(r);x.strokeStyle='#4a4d52';x.lineWidth=r.w;x.stroke()});
 R.forEach(r=>{if(r.w<7)return;path(r);x.setLineDash([4,4]);x.strokeStyle='#f1f1ea';x.lineWidth=.3;x.stroke();x.setLineDash([])});x.lineCap='butt';x.lineJoin='miter'}
-function paintDyn(x,k){const t=performance.now()/1000;ALL('trees').forEach(a=>{x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(a.x+1.2,a.y+1.2,a.r,0,7);x.fill();x.fillStyle='#4f8a45';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();x.fillStyle='#6aa85c';x.beginPath();x.arc(a.x-a.r*.25,a.y-a.r*.25,a.r*.55,0,7);x.fill()});
+function paintDyn(x,k){const t=performance.now()/1000;(BG.sat?[]:ALL('trees')).forEach(a=>{x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(a.x+1.2,a.y+1.2,a.r,0,7);x.fill();x.fillStyle='#4f8a45';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();x.fillStyle='#6aa85c';x.beginPath();x.arc(a.x-a.r*.25,a.y-a.r*.25,a.r*.55,0,7);x.fill()});
 const car=(p,c)=>{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=c;x.fillRect(-2.2,-.95,4.4,1.9);x.fillStyle='rgba(20,30,40,.7)';x.fillRect(-.6,-.8,1.8,1.6);x.restore()};
 ALL('parked').forEach(c=>car({x:c.x,y:c.y,a:c.a},c.c));ALL('cars').forEach(c=>car(pose(c,t),c.c))}
 const rect=(cx,cy,w,d)=>[[cx-w/2,cy-d/2],[cx+w/2,cy-d/2],[cx+w/2,cy+d/2],[cx-w/2,cy+d/2]];
 function setBG(cv,name,pw,ph){BG={cv,w:cv.width,h:cv.height,name,pw,ph};if(name!=='sample'){SB=[];ENV={roads:[],areas:[],trees:[],parked:[],cars:[]}}if(RAW.length)rebuildOSM()}
-function demo(){RAW=[];OB=[];OENV={roads:[],areas:[],trees:[],parked:[],cars:[]};RRAW={roads:[],areas:[]};setBG(sample(),'sample');S.mpp=.15;S.cal=true;
-SB=[{n:'Podium (3 storey)',pts:rect(110,92,150,70),h:14,lab:1,tx:'podium'},{n:'Tower A (23 storey)',pts:rect(80,90,34,34),h:82.8,lab:1,tx:'glass'},{n:'Tower B (23 storey)',pts:rect(140,90,34,34),h:82.8,lab:1,tx:'glass'},
-{n:'Plot C (8 storey)',pts:rect(230,55,44,30),h:28.8,lab:1,tx:'beige'},{n:'Retail block',pts:rect(235,160,56,32),h:14,lab:1,tx:'brick'},{n:'Neighbour 1',pts:rect(35,160,40,34),h:20,ctx:1,tx:'white'},{n:'Neighbour 2',pts:rect(40,35,36,28),h:30,ctx:1,tx:'beige'}];
-ENV={roads:[mkRoad([[-10,191],[310,191]],14),mkRoad([[280,-10],[280,191]],14)],areas:[{pts:[[-10,203],[310,203],[310,220],[-10,220]],k:'water'}],trees:[],parked:[],cars:[]};seed=7;spawn(ENV);
-seed=11;for(let i=0;i<80;i++){const x=rnd()*300,y=rnd()*200;if(!nearB(x,y,5)&&!nearR(x,y,10,ENV)&&!(x>64&&x<156&&y>144&&y<182))ENV.trees.push({x,y,r:2+rnd()*2})}
-for(const yy of [153,170])for(let x=72;x<=150;x+=3.1)if(rnd()<.75)ENV.parked.push({x,y:yy,a:Math.PI/2,c:COLS[Math.floor(rnd()*8)]});
+function demo(){RAW=[];OB=[];OENV={roads:[],areas:[],trees:[],parked:[],cars:[]};RRAW={roads:[],areas:[]};setBG(sample(),'sample');S.mpp=.2;S.cal=true;
+const B=(n,cx,cy,w,d,h,o)=>({n,pts:rect(cx,cy,w,d),h,...o});
+SB=[B('Podium (3 storey)',210,162,150,70,14,{lab:1,tx:'podium'}),B('Tower A (23 storey)',180,160,34,34,82.8,{lab:1,tx:'glass'}),B('Tower B (23 storey)',240,160,34,34,82.8,{lab:1,tx:'glass'}),B('Plot C (8 storey)',330,125,44,30,28.8,{lab:1,tx:'beige'}),B('Retail block',335,230,56,32,14,{lab:1,tx:'brick'}),
+B('Neighbour 1',135,230,40,34,20,{ctx:1,tx:'white'}),B('Neighbour 2',140,105,36,28,30,{ctx:1,tx:'beige'}),B('Nearby tower NW1',45,100,40,40,144,{ctx:1,tx:'glass'}),B('Nearby tower NW2',45,170,36,36,108,{ctx:1,tx:'white'}),B('Nearby block NW3',45,225,30,28,20,{ctx:1,tx:'brick'}),
+B('Nearby tower NE1',445,95,44,40,126,{ctx:1,tx:'glass'}),B('Nearby tower NE2',440,170,40,36,100,{ctx:1,tx:'beige'}),B('Nearby block NE3',445,225,36,30,18,{ctx:1,tx:'podium'}),B('North slab',250,52,150,16,12,{ctx:1,tx:'white'})];
+ENV={roads:[mkRoad([[-10,261],[510,261]],14),mkRoad([[380,-10],[380,261]],14),mkRoad([[95,-10],[95,261]],10),mkRoad([[-10,35],[510,35]],10)],areas:[{pts:[[-10,273],[510,273],[510,360],[-10,360]],k:'water'}],trees:[],parked:[],cars:[]};seed=7;spawn(ENV);
+seed=11;for(let i=0;i<160;i++){const x=rnd()*500,y=rnd()*268;if(!nearB(x,y,5)&&!nearR(x,y,10,ENV)&&!(x>162&&x<258&&y>212&&y<254))ENV.trees.push({x,y,r:2+rnd()*2})}
+for(const yy of [223,240])for(let x=172;x<=250;x+=3.1)if(rnd()<.75)ENV.parked.push({x,y:yy,a:Math.PI/2,c:COLS[Math.floor(rnd()*8)]});
 const mkc=(m,x,y,o)=>Object.assign(mk(m,x,y),o);
-const a=mkc('Liebherr 357 HC-L',110,90,{name:'TC1',h:100,head:90}),b=mkc('Wolff 6031 clear',205,110,{name:'TC2',h:105,head:240,hue:HUES[1]});
-const a2=mkc('Liebherr 357 HC-L',110,90,{name:'TC1',h:100,head:90}),c2=mkc('Potain MCT 385',215,105,{name:'TC2',h:110,head:300,hue:HUES[2]});
+const a=mkc('Liebherr 357 HC-L',210,160,{name:'TC1',h:100,head:90}),b=mkc('Wolff 6031 clear',305,180,{name:'TC2',h:105,head:240,hue:HUES[1]});
+const a2=mkc('Liebherr 357 HC-L',210,160,{name:'TC1',h:100,head:90}),c2=mkc('Potain MCT 385',315,175,{name:'TC2',h:110,head:300,hue:HUES[2]});
 S.sc=[{name:'Scenario 1: two luffing',cranes:[a,b]},{name:'Scenario 2: luffing + hammerhead',cranes:[a2,c2]}];S.cur=0;sel=a.id}
 /* canvases */
 const c2=$('#c2'),g2=c2.getContext('2d'),c3=$('#c3');
@@ -137,8 +140,11 @@ x.font=`bold ${13/k}px Arial`;x.textAlign='left';x.textBaseline='bottom';x.lineW
 function scaleBar(x,k,b){let L=[5,10,20,25,50,100,200].find(v=>v*k>=90)||200;const px=b.x0+14/k,py=b.y1-16/k;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(px-6/k,py-16/k,L+12/k+30/k,28/k);
 x.strokeStyle='#111';x.lineWidth=3/k;x.beginPath();x.moveTo(px,py);x.lineTo(px+L,py);x.moveTo(px,py-5/k);x.lineTo(px,py+5/k);x.moveTo(px+L,py-5/k);x.lineTo(px+L,py+5/k);x.stroke();
 x.fillStyle='#111';x.font=`bold ${11/k}px Arial`;x.textAlign='left';x.textBaseline='bottom';x.fillText(L+' m',px,py-6/k)}
-function drawBld(x,k){BLD.forEach(b=>{x.beginPath();b.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=SC[b.st];x.globalAlpha=b.st=='ctx'?.55:.7;x.fill();x.globalAlpha=1;x.strokeStyle='#333';x.lineWidth=1/k;x.stroke();
-if(b.lab&&k>.5){x.font=`bold ${11/k}px Arial`;x.textAlign='center';x.textBaseline='middle';const t=b.n.split(' (')[0]+' '+b.h.toFixed(0)+' m';x.lineWidth=3/k;x.strokeStyle='#fff';x.strokeText(t,b.cx,b.cy);x.fillStyle='#111';x.fillText(t,b.cx,b.cy)}})}
+const short=n=>(n||'Bldg').split(' (')[0].replace('Tower ','Twr ');
+function drawBld(x,k){BLD.forEach(b=>{const path=()=>{x.beginPath();b.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};path();x.globalAlpha=b.st=='ctx'?.55:.72;x.fillStyle=b.st=='ctx'?SC.ctx:SC.none;x.fill();x.globalAlpha=1;
+if(b.st=='ok'||b.st=='part'){x.save();path();x.clip();x.beginPath();CR().forEach(c=>{x.moveTo(c.x+rMax(c),c.y);x.arc(c.x,c.y,rMax(c),0,7)});x.fillStyle=SC.ok;x.globalAlpha=.85;x.fill();x.restore()}
+path();x.strokeStyle=b.st=='ctx'?'#444':SC[b.st];x.lineWidth=(b.st=='ctx'?1:2.6)/k;x.stroke();
+if(b.lab&&k>.3){x.font=`bold ${11/k}px Arial`;x.textAlign='center';x.textBaseline='middle';const t=short(b.n)+' '+b.h.toFixed(0)+' m';x.lineWidth=3/k;x.strokeStyle='#fff';x.strokeText(t,b.cx,b.cy);x.fillStyle='#111';x.fillText(t,b.cx,b.cy)}})}
 function paint(x,k,b,ui){x.drawImage(BG.cv,0,0,BG.w*S.mpp,BG.h*S.mpp);if($('#env').checked){paintEnv(x,k);paintDyn(x,k)}drawBld(x,k);CR().forEach(c=>paintCrane(x,c,k,ui&&c.id==sel));
 if(ui)CL.forEach(c=>{x.beginPath();x.arc(c.x,c.y,5+2*Math.sin(Date.now()/130),0,7);x.strokeStyle='#ff4d6d';x.lineWidth=3/k;x.stroke();x.fillStyle='#ff4d6d66';x.fill()});scaleBar(x,k,b)}
 function analyse(){const all=SB.concat($('#oshow').checked?OB:[]),cr=CR();BLD=all.map(b=>{const pts=b.pts.slice(),n=b.pts.length,cx=b.pts.reduce((a,p)=>a+p[0],0)/n,cy=b.pts.reduce((a,p)=>a+p[1],0)/n;pts.push([cx,cy]);for(let i=0;i<n;i++){const p=b.pts[i],q=b.pts[(i+1)%n];pts.push([(p[0]+q[0])/2,(p[1]+q[1])/2])}
@@ -153,9 +159,11 @@ const hRange=c=>c.t=='H'?[c.h,c.h+2.5]:[c.h,c.h+c.boom*Math.sin(D*c.ang)+2];
 function clashes(){const cr=CR(),o=[];for(let i=0;i<cr.length;i++)for(let j=i+1;j<cr.length;j++){const a=jibSeg(cr[i]),b=jibSeg(cr[j]);let best={d:1e9};
 for(let t=0;t<=1.001;t+=1/40){const px=a[0]+(a[2]-a[0])*t,py=a[1]+(a[3]-a[1])*t,q=pSeg(px,py,b);if(q.d<best.d)best={d:q.d,x:(px+q.x)/2,y:(py+q.y)/2}}
 const A=hRange(cr[i]),B=hRange(cr[j]);if(best.d<3&&A[0]<B[1]&&B[0]<A[1])o.push({a:cr[i].name,b:cr[j].name,x:best.x,y:best.y})}return o}
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
+function toast(m,c){const t=document.createElement('div');t.className='toast'+(c?' '+c:'');t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
 function draw(){if(!BG)return;if(!sim)analyse();CL=clashes();const sg=CL.map(c=>c.a+c.b).join();if(sg!==lastCL){if(CL.length)toast('CLASH: '+CL.map(c=>c.a+' / '+c.b+' jibs overlap').join(', '));lastCL=sg}
-repaint();if(v3)r3()}
+repaint();hud();if(v3)r3()}
+function hud(){const el=$('#hud2');if(!sw&&!sim){el.style.display='none';return}const T=BLD.filter(b=>b.st!='ctx').sort((a,b)=>b.h-a.h).slice(0,6);el.style.display='block';
+el.innerHTML=`<b>${sw?'RADIUS SWEEP: '+sw.c.name+' reach '+Math.round((sw.c.cap||0)*10)/10+' m':'SIMULATION RUNNING'}</b><div>${T.map(b=>`<span class="chip" style="background:${SC[b.st]}">${short(b.n)} ${Math.round(b.f*100)}%</span>`).join('')}</div>${CL.length?'<div class="chipbad">CLASH: '+CL.map(c=>c.a+' / '+c.b+' jibs overlap').join(', ')+'</div>':''}`}
 function repaint(){if(!BG)return;const x=g2;x.setTransform(1,0,0,1,0,0);x.fillStyle='#0d0a1a';x.fillRect(0,0,c2.width,c2.height);x.setTransform(V.k,0,0,V.k,V.x,V.y);
 paint(x,V.k,{x0:-V.x/V.k,y1:(c2.height-V.y)/V.k},true);
 pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],5/V.k,0,7);x.fillStyle='#e85d75';x.fill()});if(pts.length==2){x.strokeStyle='#e85d75';x.lineWidth=2/V.k;x.beginPath();x.moveTo(...pts[0]);x.lineTo(...pts[1]);x.stroke()}}
@@ -197,18 +205,20 @@ function ui(){list();ed();tabs();draw()}
 function list(){$('#cl').innerHTML=CR().map(c=>`<div class="cr ${c.id==sel?'on':''}" data-i="${c.id}"><span class="sw" style="background:${hsl(c.hue,55)}"></span><b>${c.name}</b><span class="small">${c.model} (${c.t=='H'?'hammerhead':'luffing'})</span></div>`).join('');
 $('#cl').querySelectorAll('.cr').forEach(e=>e.onclick=()=>{sel=+e.dataset.i;ui()})}
 function ed(){const c=CR().find(k=>k.id==sel);if(!c){$('#ed').innerHTML='';return}const H=c.t=='H';
-$('#ed').innerHTML=`<label>Name</label><input data-k="name" type="text"><label>Crane model</label><select data-k="model">${Object.keys(MODELS).map(m=>`<option ${m==c.model?'selected':''}>${m}</option>`).join('')}</select>
+$('#ed').innerHTML=`<label>Name</label><input data-k="name" type="text"><label>This crane's make and model (change it here)</label><select data-k="model">${Object.keys(MODELS).map(m=>`<option ${m==c.model?'selected':''}>${m}</option>`).join('')}</select>
 <div class="g">${FLD('X','x',-1e4,1e4,.5,'m')}${FLD('Y','y',-1e4,1e4,.5,'m')}</div>
 <div class="g">${H?FLD('Max radius','max',10,120,1,'m')+FLD('Min radius','min',0,50,.5,'m')+FLD('Working radius (hook)','wr',1,c.max,1,'m'):FLD('Boom length','boom',10,100,1,'m')+FLD('Min angle','amin',0,80,1,'°')+FLD('Max angle','amax',20,89,1,'°')+FLD('Hook distance from mast','dist',1,200,.5,'m')}
 ${FLD('Tower height (to jib)','h',10,250,1,'m')}${FLD('Jib to hook drop','drop',1,120,1,'m')}${FLD('Counter jib','cj',5,40,1,'m')}${FLD('Jib heading','head',0,359,1,'°')}${FLD('Radius band step','step',1,25,1,'m')}</div>
 <label>Colour (hue)</label><input data-k="hue" type="range" min="0" max="360"><div class="res" id="der"></div><div class="g"><button id="dup">Duplicate crane</button><button id="del">Delete crane</button></div>`;
 $('#ed').querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k;i.value=k=='dist'?wrk(c).toFixed(1):c[k];i.onchange=i.oninput=()=>{let v=i.type=='number'||i.type=='range'?+i.value:i.value;
-if(k=='model'){const keep={x:c.x,y:c.y,name:c.name,head:c.head,hue:c.hue,id:c.id,step:c.step};Object.keys(c).forEach(q=>delete c[q]);Object.assign(c,MODELS[v],keep,{model:v});ed()}
+if(k=='model'){changeModel(c,v);return}
 else if(k=='dist'){c.ang=Math.min(c.amax,Math.max(c.amin,Math.acos(Math.min(1,v/c.boom))/D))}
 else c[k]=v;der(c);list();draw();save()}});der(c);
 $('#dup').onclick=()=>{const n={...c,id:++nid,name:'TC'+(CR().length+1),x:c.x+15,y:c.y+15,hue:HUES[nid%6]};CR().push(n);sel=n.id;ui();save()};
 $('#del').onclick=()=>{S.sc[S.cur].cranes=CR().filter(k=>k!=c);sel=CR()[0]?.id;ui();save()}}
-function der(c){$('#der').innerHTML=`Radius range ${rMin(c).toFixed(1)} to ${rMax(c).toFixed(1)} m${c.t=='L'?`<br>Boom angle ${c.ang.toFixed(1)}° at hook distance ${wrk(c).toFixed(1)} m`:''}<br>Hook height now <b>${hookH(c).toFixed(1)} m</b><br>Rings: ${bands(c).map(r=>Math.round(r*10)/10).join(', ')}`}
+function changeModel(c,v){const keep={x:c.x,y:c.y,name:c.name,head:c.head,hue:c.hue,id:c.id,step:c.step,h:c.h,drop:c.drop},m=MODELS[v];Object.keys(c).forEach(q=>delete c[q]);Object.assign(c,m,keep,{model:v});
+toast(`${c.name} is now a ${v}: ${c.t=='H'?'hammerhead, max radius '+c.max+' m':'luffing, boom '+c.boom+' m, radius '+rMin(c).toFixed(0)+' to '+rMax(c).toFixed(0)+' m'}`,'info');ui();save()}
+function der(c){$('#der').innerHTML=`${c.t=='H'?'HAMMERHEAD':'LUFFING'} crane. Radius range ${rMin(c).toFixed(1)} to ${rMax(c).toFixed(1)} m${c.t=='L'?`<br>Boom angle ${c.ang.toFixed(1)}° at hook distance ${wrk(c).toFixed(1)} m`:''}<br>Hook height now <b>${hookH(c).toFixed(1)} m</b><br>Rings: ${bands(c).map(r=>Math.round(r*10)/10).join(', ')}`}
 $('#addm').innerHTML=Object.keys(MODELS).map(m=>`<option>${m}</option>`).join('');
 $('#add').onclick=()=>{const k=mk($('#addm').value,BG.w*S.mpp/2,BG.h*S.mpp/2);CR().push(k);sel=k.id;ui();save()};
 $('#lab').onchange=draw;
@@ -231,7 +241,7 @@ const rgb=(h,l)=>{const s=.8,a=s*Math.min(l/100,1-l/100),f=n=>{const k=(n+h/30)%
 $('#xpdf').onclick=()=>{const W=3200,k=W/(BG.w*S.mpp),cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W*BG.h/BG.w);const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);paint(x,k,{x0:0,y1:BG.h*S.mpp},false);
 const P=new jspdf.jsPDF({orientation:'l',unit:'mm',format:'a3'}),sc=S.sc[S.cur];let w=400,h=w*cv.height/cv.width;if(h>205){h=205;w=h*cv.width/cv.height}
 P.setFont('helvetica','bold');P.setFontSize(16);P.text('TOWER CRANE PLANNER: '+sc.name,10,12);P.setFont('helvetica','normal');P.setFontSize(9);P.text('Tower Crane Planner for site logistics | Developed by Ar Design Atelier | '+new Date().toLocaleDateString()+(S.cal?'':' | SCALE NOT CALIBRATED'),10,17);
-P.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',10,21,w,h);let y=21+h+6;P.setFontSize(9);P.text('Buildings: green fully reached, amber partly reached or hook too low, red not reached, grey context.'+(OB.length?' Building data (c) OpenStreetMap contributors.':''),10,y);y+=6;
+P.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',10,21,w,h);let y=21+h+6;P.setFontSize(9);P.text('Buildings: green fully reached, amber partly reached or hook too low, red not reached, grey context.'+(OB.length?' Building data (c) OpenStreetMap contributors.':'')+(BG.sat?' Imagery (c) Esri, Maxar, Earthstar Geographics.':''),10,y);y+=6;
 sc.cranes.forEach(c=>{if(y>285)return;P.setFont('helvetica','bold');P.text(`${c.name}  ${c.model} (${c.t=='H'?'hammerhead':'luffing'})`,10,y);P.setFont('helvetica','normal');
 P.text(`Radius ${rMin(c).toFixed(1)}-${rMax(c).toFixed(1)} m, tower ${c.h} m, hook height ${hookH(c).toFixed(1)} m at ${wrk(c).toFixed(1)} m`,95,y);const bs=bands(c);let bx=10;y+=4;
 bs.forEach((r,i)=>{const col=rgb(c.hue,72-(bs.length>1?i/(bs.length-1):0)*30);P.setFillColor(col[0],col[1],col[2]);P.rect(bx,y-3,9,4.5,'F');P.text(String(Math.round(r*10)/10),bx+1,y+.5);bx+=10.5});y+=8});
@@ -254,8 +264,11 @@ const m=k=='glass'?3:14;x.fillStyle=gl;x.fillRect(m,18,128-2*m,92);x.strokeStyle
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/4.5,1/3.6);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return FX[k]=t}
 const M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.2,...o});
 const MAT={Y:M(0xf2b01e),W:M(0xdfe3e8),G:M(0x555a63),glass:M(0x9fd4ff,{metalness:.5}),hook:M(0xe85d75)},UNIT=new THREE.BoxGeometry(1,1,1),GC={},gc=(k,f)=>GC[k]||(GC[k]=f()),BC={ok:0x3fae94,part:0xd9a23a,none:0xcc4660,ctx:0x8a8fa0},DUM=new THREE.Object3D();
-function init3(){rn=new THREE.WebGLRenderer({canvas:c3,antialias:true});rn.setPixelRatio(dpr);rn.outputEncoding=THREE.sRGBEncoding;rn.shadowMap.enabled=true;cam=new THREE.PerspectiveCamera(40,1,1,4000);sc3=new THREE.Scene();sc3.background=new THREE.Color(0xcfe3f2);sc3.fog=new THREE.Fog(0xcfe3f2,600,2200);
-sc3.add(new THREE.HemisphereLight(0xffffff,0x7a8a70,.8));sun=new THREE.DirectionalLight(0xffffff,.95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sh=sun.shadow.camera;sh.left=sh.bottom=-230;sh.right=sh.top=230;sh.near=10;sh.far=1000;sun.shadow.bias=-.0005;sc3.add(sun,sun.target);
+const LIV={Potain:'#d9453b',Liebherr:'#f2b01e',Wolff:'#e8892b'},livery=c=>LIV[(c.model||'').split(' ')[0]]||'#9aa4b2',ym=col=>gc('Y'+col,()=>M(col));
+function init3(){rn=new THREE.WebGLRenderer({canvas:c3,antialias:true});rn.setPixelRatio(dpr);rn.outputEncoding=THREE.sRGBEncoding;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.05;rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;cam=new THREE.PerspectiveCamera(40,1,1,4000);sc3=new THREE.Scene();sc3.background=new THREE.Color(0xd4e6f4);sc3.fog=new THREE.Fog(0xd4e6f4,700,2600);
+{const k=document.createElement('canvas');k.width=16;k.height=256;const g=k.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f7fd0');gr.addColorStop(.55,'#9cc4ea');gr.addColorStop(1,'#e2eef7');g.fillStyle=gr;g.fillRect(0,0,16,256);const t=new THREE.CanvasTexture(k);t.encoding=THREE.sRGBEncoding;const dome=new THREE.Mesh(new THREE.SphereGeometry(2900,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false}));dome.position.y=-200;sc3.add(dome);
+try{const e=document.createElement('canvas');e.width=512;e.height=256;const q=e.getContext('2d'),eg=q.createLinearGradient(0,0,0,256);eg.addColorStop(0,'#5b95d6');eg.addColorStop(.5,'#d6e6f3');eg.addColorStop(.52,'#8f9a82');eg.addColorStop(1,'#5f6b55');q.fillStyle=eg;q.fillRect(0,0,512,256);q.fillStyle='rgba(255,250,235,.95)';q.beginPath();q.arc(400,70,16,0,7);q.fill();const et=new THREE.CanvasTexture(e);et.mapping=THREE.EquirectangularReflectionMapping;et.encoding=THREE.sRGBEncoding;sc3.environment=new THREE.PMREMGenerator(rn).fromEquirectangular(et).texture}catch(x){}}
+sc3.add(new THREE.HemisphereLight(0xffffff,0x7a8a70,.8));sun=new THREE.DirectionalLight(0xffffff,.95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sh=sun.shadow.camera;sh.left=sh.bottom=-300;sh.right=sh.top=300;sh.near=10;sh.far=1000;sun.shadow.bias=-.0005;sc3.add(sun,sun.target);
 let dn=false,pan=false,lx,ly;c3.oncontextmenu=e=>e.preventDefault();c3.onpointerdown=e=>{dn=true;pan=e.button==2||e.shiftKey;lx=e.clientX;ly=e.clientY;c3.setPointerCapture(e.pointerId)};c3.onpointerup=()=>dn=false;
 c3.onpointermove=e=>{if(!dn)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(pan){const el=cam.matrixWorld.elements,s=o3.r*.0016;o3.tx+=(-dx*el[0]+dy*el[4])*s;o3.ty=Math.max(0,o3.ty+(-dx*el[1]+dy*el[5])*s);o3.tz+=(-dx*el[2]+dy*el[6])*s}else{o3.th-=dx*.008;o3.ph=Math.max(.1,Math.min(1.55,o3.ph-dy*.006))}};
 c3.onwheel=e=>{e.preventDefault();o3.r=Math.max(20,Math.min(1500,o3.r*(1+e.deltaY*.001)))};
@@ -266,12 +279,15 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function truss(g,p0,p1,w,hh,m,sec){const u=p1.clone().sub(p0),L=u.length();u.normalize();const up=new THREE.Vector3().crossVectors(V3(0,0,1),u).normalize(),at=(s,z,y)=>p0.clone().add(u.clone().multiplyScalar(s)).add(V3(0,0,z)).add(up.clone().multiplyScalar(y));
 bar(g,at(0,-w/2,0),at(L,-w/2,0),.22,m);bar(g,at(0,w/2,0),at(L,w/2,0),.22,m);bar(g,at(0,0,hh),at(L,0,hh),.22,m);
 for(let s=0,i=0;s<L-.1;s+=sec,i++){const e=Math.min(L,s+sec),z=i%2?w/2:-w/2;bar(g,at(s,z,0),at(e,0,hh),.1,m);bar(g,at(s,-z,0),at(e,0,hh),.1,m);bar(g,at(s,-w/2,0),at(s,w/2,0),.1,m)}}
-const TW={};function tower(H){if(!TW[H]){const g=new THREE.Group(),{Y,G,W}=MAT,w=1.8,sec=2.4,ch=[[-1,-1],[1,-1],[1,1],[-1,1]].map(a=>V3(a[0]*w/2,0,a[1]*w/2));ch.forEach(p=>bar(g,p,V3(p.x,H,p.z),.2,Y));
+const TW={};function tower(H,Y,key){const kk=H+key;if(!TW[kk]){const g=new THREE.Group(),{G,W}=MAT,w=1.8,sec=2.4,ch=[[-1,-1],[1,-1],[1,1],[-1,1]].map(a=>V3(a[0]*w/2,0,a[1]*w/2));ch.forEach(p=>bar(g,p,V3(p.x,H,p.z),.2,Y));
 for(let y=0,i=0;y<H-.1;y+=sec,i++){const y2=Math.min(H,y+sec);for(let f=0;f<4;f++){const a=ch[f],b=ch[(f+1)%4],q=i%2?[a,b]:[b,a];bar(g,V3(q[0].x,y,q[0].z),V3(q[1].x,y2,q[1].z),.09,Y);bar(g,V3(a.x,y,a.z),V3(b.x,y,b.z),.09,Y)}}
-const b=new THREE.Mesh(gc('base',()=>new THREE.BoxGeometry(5,1.4,5)),G);b.position.y=.7;g.add(b);const t=new THREE.Mesh(gc('top',()=>new THREE.CylinderGeometry(1.7,1.7,1.2,16)),W);t.position.y=H+.6;g.add(t);TW[H]=g}return TW[H].clone()}
-function crane3(c){const g=new THREE.Group(),{Y,W,G,glass,hook}=MAT,H=c.h;g.add(tower(H));const rot=new THREE.Group();g.add(rot);
+const b=new THREE.Mesh(gc('base',()=>new THREE.BoxGeometry(5,1.4,5)),G);b.position.y=.7;g.add(b);const t=new THREE.Mesh(gc('top',()=>new THREE.CylinderGeometry(1.7,1.7,1.2,16)),W);t.position.y=H+.6;g.add(t);TW[kk]=g}return TW[kk].clone()}
+const lab=(t,hue)=>gc('lb'+t+hue,()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d');g.fillStyle=`hsl(${hue},70%,18%)`;g.fillRect(8,8,112,48);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(8,8,112,48);g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,33);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true})});
+function crane3(c){const g=new THREE.Group(),{W,G,glass,hook}=MAT,H=c.h,Y=ym(livery(c));g.add(tower(H,Y,livery(c)));const rot=new THREE.Group();g.add(rot);
 const cab=new THREE.Mesh(gc('cab',()=>new THREE.BoxGeometry(1.7,1.8,1.5)),glass);cab.position.set(1.4,H+1.9,1.4);rot.add(cab);
-const apexY=H+(c.t=='H'?10:8),cone=new THREE.Mesh(gc('cone'+(apexY-H),()=>new THREE.ConeGeometry(1.2,apexY-H-1.2,4)),Y);cone.position.y=(apexY+H+1.2)/2;cone.rotation.y=Math.PI/4;rot.add(cone);
+const apexY=H+(c.t=='H'?10:8),ap=V3(0,apexY,0),yb=H+1.2;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(a=>bar(rot,V3(a[0]*.9,yb,a[1]*.9),ap,.16,Y));
+for(let q=1;q<4;q++){const y=yb+q*(apexY-yb)/4,f=.9*(1-q/4+.08);[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(e=>bar(rot,V3(e[0]*f,y,e[1]*f),V3(e[2]*f,y,e[3]*f),.08,Y))}
+const shv=new THREE.Mesh(gc('sheave',()=>new THREE.BoxGeometry(.8,.5,.8)),G);shv.position.y=apexY+.3;rot.add(shv);
 const apex=V3(0,apexY,0),y0=H+1.2;truss(rot,V3(0,y0,0),V3(-c.cj,y0,0),1.1,1.3,Y,2.4);
 for(let i=0;i<4;i++){const cw=new THREE.Mesh(gc('cw',()=>new THREE.BoxGeometry(1.6,2.2,2.2)),G);cw.position.set(-c.cj+1+i*1.7,y0-.5,0);cw.castShadow=true;rot.add(cw)}
 bar(rot,apex,V3(-c.cj,y0+.7,0),.07,W);let hx,hy;
@@ -280,23 +296,32 @@ const tr=new THREE.Mesh(gc('tr',()=>new THREE.BoxGeometry(1.8,.5,1.4)),G);tr.pos
 else{const a=c.ang*D,tip=V3(c.boom*Math.cos(a),y0+c.boom*Math.sin(a),0);truss(rot,V3(.5,y0,0),tip,1.1,1.0,Y,2.6);bar(rot,apex,tip,.07,W);bar(rot,apex,V3(tip.x*.5,(tip.y+y0)*.5+1.5,0),.07,W);hx=tip.x;hy=tip.y}
 bar(rot,V3(hx,hy,.4),V3(hx,hy-c.drop+1.2,.4),.06,G);bar(rot,V3(hx,hy,-.4),V3(hx,hy-c.drop+1.2,-.4),.06,G);const hk=new THREE.Mesh(gc('hk',()=>new THREE.BoxGeometry(1.1,1.2,.9)),hook);hk.position.set(hx,hy-c.drop+.6,0);rot.add(hk);
 rot.rotation.y=D*(90-c.head);g.position.set(c.x,0,c.y);const R=new THREE.Group();R.add(g);
-bands(c).forEach((r,i,a)=>{const l=72-(a.length>1?i/(a.length-1):0)*30,m=new THREE.Mesh(gc('d'+r,()=>new THREE.CircleGeometry(r,72)),gc('m'+c.hue+'_'+Math.round(l),()=>new THREE.MeshBasicMaterial({color:new THREE.Color(`hsl(${c.hue},80%,${l}%)`),transparent:true,opacity:.17,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(c.x,.3+.03*i,c.y);R.add(m)});
-const cy=new THREE.Mesh(gc('c'+rMax(c)+'_'+c.h,()=>new THREE.CylinderGeometry(rMax(c),rMax(c),c.h,64,1,true)),gc('mc'+c.hue,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(`hsl(${c.hue},80%,55%)`),transparent:true,opacity:.07,side:2,depthWrite:false})));cy.position.set(c.x,c.h/2,c.y);R.add(cy);return R}
+const bs=bands(c),dm=gc('lm'+c.hue,()=>new THREE.LineDashedMaterial({color:new THREE.Color(`hsl(${c.hue},85%,42%)`),dashSize:3,gapSize:2}));
+bs.forEach((r,i,a)=>{const l=72-(a.length>1?i/(a.length-1):0)*30,m=new THREE.Mesh(gc('d'+r,()=>new THREE.CircleGeometry(r,72)),gc('m'+c.hue+'_'+Math.round(l),()=>new THREE.MeshBasicMaterial({color:new THREE.Color(`hsl(${c.hue},80%,${l}%)`),transparent:true,opacity:.32,depthWrite:false})));m.rotation.x=-Math.PI/2;m.position.set(c.x,.35+.03*i,c.y);R.add(m);
+const ln=new THREE.Line(gc('rg'+r,()=>{const p=[];for(let q=0;q<=120;q++)p.push(V3(r*Math.cos(q/120*6.2832),0,r*Math.sin(q/120*6.2832)));return new THREE.BufferGeometry().setFromPoints(p)}),dm);ln.computeLineDistances();ln.position.set(c.x,.9,c.y);R.add(ln);
+const sp=new THREE.Sprite(lab(String(Math.round(r)),c.hue));sp.scale.set(9,4.5,1);sp.position.set(c.x+r*.7071,5,c.y-r*.7071);R.add(sp)});
+const col=new THREE.Color(`hsl(${c.hue},85%,55%)`),R0=rMax(c),cy=new THREE.Mesh(gc('c'+R0+'_'+c.h,()=>new THREE.CylinderGeometry(R0,R0,c.h,72,1,true)),gc('mc'+c.hue,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.2,side:2,depthWrite:false})));cy.position.set(c.x,c.h/2,c.y);R.add(cy);
+const tor=new THREE.Mesh(gc('tor'+R0,()=>new THREE.TorusGeometry(R0,.35,6,96)),gc('tm'+c.hue,()=>new THREE.MeshBasicMaterial({color:col})));tor.rotation.x=Math.PI/2;tor.position.set(c.x,c.h,c.y);R.add(tor);return R}
 function groundTex(){const W=BG.w*S.mpp,sc=Math.min(1,2048/Math.max(BG.w,BG.h)),cv=document.createElement('canvas');cv.width=Math.round(BG.w*sc);cv.height=Math.round(BG.h*sc);const x=cv.getContext('2d');x.drawImage(BG.cv,0,0,cv.width,cv.height);const k=cv.width/W;x.setTransform(k,0,0,k,0,0);if($('#env').checked)paintEnv(x,k);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function roofTex(){const W=BG.w*S.mpp,H=BG.h*S.mpp,cv=document.createElement('canvas');cv.width=1536;cv.height=Math.max(64,Math.round(1536*H/W));const x=cv.getContext('2d');x.fillStyle='#8c8f93';x.fillRect(0,0,cv.width,cv.height);const k=cv.width/W;x.setTransform(k,0,0,k,0,0);drawBld(x,k);const t=new THREE.CanvasTexture(cv);t.repeat.set(1/W,1/H);t.offset.set(0,1);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function addModel(st){if(!MOD)return;const q=mxf();let o;if(MOD.scene){o=MOD.scene.clone(true);o.position.set(q.cx,-MOD.mn*q.sc,q.cy)}else{if(!MOD.geo){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(MOD.pos,3));g.computeVertexNormals();MOD.geo=g}o=new THREE.Mesh(MOD.geo,M(0xc3ccd6,{roughness:.55,side:2,emissive:new THREE.Color(BC[st]||0),emissiveIntensity:st=='ctx'?0:.25}));o.position.set(q.cx,0,q.cy)}o.scale.set(q.sc,q.sc,q.sc);o.rotation.y=-q.r;o.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});sgp.add(o)}
 function b3s(){if(sgp){sgp.traverse(o=>{if(o.geometry&&o.geometry!==UNIT&&!Object.values(GC).includes(o.geometry))o.geometry.dispose();if(o.material&&o.material.map&&o.material.map.image&&o.material.map.image.tagName=='CANVAS'&&!Object.values(FX).includes(o.material.map))o.material.map.dispose()});sc3.remove(sgp)}
-sgp=new THREE.Group();const W=BG.w*S.mpp,Hh=BG.h*S.mpp,gr=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshStandardMaterial({map:groundTex(),roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.set(W/2,0,Hh/2);gr.receiveShadow=true;sgp.add(gr);
-const edg=BLD.length<500,em=new THREE.LineBasicMaterial({color:0x222222});
-BLD.forEach(b=>{if(b.pts.length<3)return;if(b.model&&MOD){if(!MOD.geo){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(MOD.pos,3));g.computeVertexNormals();MOD.geo=g}const q=mxf(),mm=new THREE.Mesh(MOD.geo,M(0xc3ccd6,{roughness:.55,side:2}));mm.scale.set(q.sc,q.sc,q.sc);mm.position.set(q.cx,0,q.cy);mm.rotation.y=-q.r;mm.castShadow=mm.receiveShadow=true;sgp.add(mm);return}const sh=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(p[0],-p[1]))),geo=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
-const tx=b.tx||(b.h>55?'glass':['white','beige','brick','podium'][Math.floor(b.cx*7+b.cy*3)%4&3]),mats=RM?[gc('roof',()=>M(0x8c8f93,{roughness:.9})),gc('fm'+tx,()=>M(0xffffff,{map:facade(tx),roughness:.35,metalness:tx=='glass'?.3:0}))]:M(BC[b.st],{roughness:.85}),m=new THREE.Mesh(geo,mats);
+sgp=new THREE.Group();const W=BG.w*S.mpp,Hh=BG.h*S.mpp,gr=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),new THREE.MeshStandardMaterial({map:groundTex(),roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.set(W/2,0,Hh/2);gr.receiveShadow=true;sgp.add(gr);const far=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshStandardMaterial({color:BG.sat?0x6f7a60:0x7e9f69,roughness:1}));far.rotation.x=-Math.PI/2;far.position.set(W/2,-.15,Hh/2);far.receiveShadow=true;sgp.add(far);
+if($('#env').checked&&!BG.sat)ALL('areas').filter(a=>a.k=='water').forEach(a=>{const wg=new THREE.ShapeGeometry(new THREE.Shape(a.pts.map(p=>new THREE.Vector2(p[0],-p[1]))));wg.rotateX(-Math.PI/2);const wm=new THREE.Mesh(wg,gc('water',()=>M(0x3f86b8,{roughness:.08,metalness:.7})));wm.position.y=.08;sgp.add(wm)});
+const edg=BLD.length<500,em=new THREE.LineBasicMaterial({color:0x222222}),roofT=roofTex(),roofMat=new THREE.MeshStandardMaterial({map:roofT,roughness:.9});
+BLD.forEach(b=>{if(b.pts.length<3)return;if(b.model&&MOD){addModel(b.st);return}const sh=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(p[0],-p[1]))),geo=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+const tx=b.tx||(b.h>55?'glass':['white','beige','brick','podium'][Math.floor(b.cx*7+b.cy*3)%4&3]),mats=RM?[roofMat,gc('fm'+tx+b.st,()=>M(0xffffff,{map:facade(tx),roughness:tx=='glass'?.12:.5,metalness:tx=='glass'?.7:.05,emissive:new THREE.Color(BC[b.st]),emissiveIntensity:b.st=='ctx'?0:.2}))]:M(BC[b.st],{roughness:.85}),m=new THREE.Mesh(geo,mats);
 m.castShadow=m.receiveShadow=true;if(edg&&!RM)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),em));sgp.add(m);
 if(RM&&b.st!='ctx'){const f=1.14,hs=new THREE.Shape(b.pts.map(p=>new THREE.Vector2(b.cx+(p[0]-b.cx)*f,-(b.cy+(p[1]-b.cy)*f)))),h=new THREE.Mesh(new THREE.ShapeGeometry(hs),new THREE.MeshBasicMaterial({color:BC[b.st],transparent:true,opacity:.65,polygonOffset:true,polygonOffsetFactor:-2}));h.rotation.x=-Math.PI/2;h.position.y=.25;sgp.add(h)}});
-inst=null;if($('#env').checked){const tr=ALL('trees');if(tr.length){const tk=new THREE.InstancedMesh(gc('trunk',()=>new THREE.CylinderGeometry(.25,.35,3,6)),gc('mtr',()=>M(0x6b4a2f)),tr.length),cn=new THREE.InstancedMesh(gc('canopy',()=>new THREE.IcosahedronGeometry(1,1)),gc('mcn',()=>M(0x4f8a45,{roughness:.9})),tr.length);
+if(MOD&&$('#msur').checked)addModel('ctx');inst=null;if($('#env').checked){const tr=BG.sat?[]:ALL('trees');if(tr.length){const tk=new THREE.InstancedMesh(gc('trunk',()=>new THREE.CylinderGeometry(.25,.35,3,6)),gc('mtr',()=>M(0x6b4a2f)),tr.length),cn=new THREE.InstancedMesh(gc('canopy',()=>new THREE.IcosahedronGeometry(1,1)),gc('mcn',()=>M(0x4f8a45,{roughness:.9})),tr.length);
 tr.forEach((t,i)=>{DUM.rotation.set(0,0,0);DUM.position.set(t.x,1.5,t.y);DUM.scale.set(1,1,1);DUM.updateMatrix();tk.setMatrixAt(i,DUM.matrix);DUM.position.set(t.x,3+t.r*.8,t.y);DUM.scale.set(t.r,t.r*1.1,t.r);DUM.updateMatrix();cn.setMatrixAt(i,DUM.matrix)});DUM.scale.set(1,1,1);tk.castShadow=cn.castShadow=true;tk.frustumCulled=cn.frustumCulled=false;sgp.add(tk,cn)}
 const l=ALL('parked').concat(ALL('cars'));if(l.length){const b=new THREE.InstancedMesh(gc('cb',()=>new THREE.BoxGeometry(4.4,.9,1.9)),gc('cbm',()=>M(0xffffff,{roughness:.35,metalness:.5})),l.length),cc=new THREE.InstancedMesh(gc('cc',()=>new THREE.BoxGeometry(2.3,.75,1.65)),gc('ccm',()=>M(0x22313f,{roughness:.2,metalness:.6})),l.length);
 l.forEach((c,i)=>b.setColorAt(i,new THREE.Color(c.c)));b.instanceColor.needsUpdate=true;b.frustumCulled=cc.frustumCulled=false;b.castShadow=true;sgp.add(b,cc);inst={b,c:cc,l}}}
 sc3.add(sgp);sun.position.set(W/2+150,230,Hh/2+90);sun.target.position.set(W/2,0,Hh/2);
 const ck=BG.name+S.mpp;if(ck!==camKey){camKey=ck;frame()}}
-function frame(){const W=BG.w*S.mpp,Hh=BG.h*S.mpp,mh=Math.max(40,...CR().map(c=>c.h),...BLD.map(b=>b.h));o3.tx=W/2;o3.tz=Hh/2;o3.ty=mh*.45;o3.r=Math.max(W,Hh,mh*2.4)*.85;o3.th=.8;o3.ph=1.0}
+function frame(){const W=BG.w*S.mpp,Hh=BG.h*S.mpp,cr=CR(),mh=Math.max(40,...cr.map(c=>c.h),...BLD.filter(b=>b.st!='ctx').map(b=>b.h));let cx=W/2,cz=Hh/2,sp=Math.max(W,Hh)/3;
+if(cr.length){cx=cr.reduce((a,c)=>a+c.x,0)/cr.length;cz=cr.reduce((a,c)=>a+c.y,0)/cr.length;sp=Math.max(...cr.map(c=>rMax(c)))+Math.max(0,...cr.map(c=>Math.hypot(c.x-cx,c.y-cz)))}
+o3.tx=cx;o3.tz=cz;o3.ty=mh*.4;o3.r=Math.max(mh*2.2,sp*1.5);o3.th=.8;o3.ph=1.0}
 function r3(){if(!rn)init3();const sg=BLD.length+'|'+BLD.map(b=>b.st[0]).join('')+'|'+S.mpp+BG.name+RM+(MOD?$('#mox').value+$('#moy').value+$('#mrot').value+$('#msc').value+MOD.name:'')+$('#env').checked+ALL('trees').length+ALL('cars').length;if(sg!==sig3){b3s();sig3=sg}
 if(cgp)sc3.remove(cgp);cgp=new THREE.Group();CR().forEach(c=>cgp.add(crane3(c)));CL.forEach(c=>{const m=new THREE.Mesh(gc('cl',()=>new THREE.SphereGeometry(4,16,12)),gc('clm',()=>new THREE.MeshBasicMaterial({color:0xff4d6d,transparent:true,opacity:.6})));m.position.set(c.x,Math.max(...CR().map(k=>k.h))+4,c.y);cgp.add(m)});sc3.add(cgp)}
 function show(v){v3=v;c3.style.display=v?'block':'none';c2.style.display=v?'none':'block';$('#v2').classList.toggle('on',!v);$('#v3').classList.toggle('on',v);if(v){if(!rn)init3();else resize()}else draw()}
@@ -304,23 +329,26 @@ $('#v2').onclick=()=>show(false);$('#v3').onclick=()=>show(true);$('#fit').oncli
 $('#rm').onclick=()=>{RM=!RM;$('#rm').classList.toggle('on',RM);$('#rm').textContent=RM?'Realistic':'Reach colours';if(v3)draw()};$('#env').onchange=draw;
 /* radius sweep */
 let sw=null;
+const swTxt=t=>{$('#swb').textContent=t;$('#swb2').textContent=t==='Stop sweep'?'Stop sweep':'Radius sweep'};
 const sweepRadii=c=>{const a=c.t=='H'?c.max:c.boom*Math.cos(D*c.amin),b=rMin(c),s=Math.max(1,c.step),o=[];for(let r=Math.ceil(b/s)*s;r<a-.01;r+=s)o.push(r);o.push(a);return o};
 const covOf=b=>{const cr=CR();let h=0;b.sp.forEach(p=>{if(cr.some(c=>{const d=Math.hypot(c.x-p[0],c.y-p[1]);return d<=rMax(c)+.01&&d>=rMin(c)-.01}))h++});return h/b.sp.length};
 function renderSweep(){const c=CR().find(k=>k.id==sel),el=$('#swt');if(!c){el.innerHTML='';return}const T=BLD.filter(b=>b.st!='ctx').sort((a,b)=>b.h-a.h).slice(0,6),cap0=c.cap,radii=sweepRadii(c),hi=cap0||radii[radii.length-1];
-const rows=radii.map(r=>{c.cap=r;const cv=T.map(covOf),cl=CR().filter(o=>{if(o===c)return false;const A=hRange(c),B=hRange(o);return Math.hypot(o.x-c.x,o.y-c.y)<r+rMax(o)&&A[0]<B[1]&&B[0]<A[1]}).map(o=>o.name);return`<tr class="${Math.abs(r-hi)<.01?'cur':''}"><td><b>${Math.round(r*10)/10}</b></td>${cv.map(f=>`<td style="background:${f>=.999?'#2bd4a855':f>0?'#f5b94255':'#ff4d6d44'}">${Math.round(f*100)}%</td>`).join('')}<td style="color:${cl.length?'#ff4d6d':'#8f88aa'}">${cl.length?cl.join(', '):'none'}</td></tr>`});c.cap=cap0;
-el.innerHTML=`<div class="small">${c.name}: ${c.cap?'<b>radius cap '+Math.round(c.cap*10)/10+' m</b>':'full radius range'}. Percent of each building inside the radius, other cranes unchanged.</div><table class="sw"><tr><th>R (m)</th>${T.map(b=>`<th>${(b.n||'Bldg').split(' (')[0].replace('Tower ','Twr ')}</th>`).join('')}<th>Clash risk</th></tr>${rows.join('')}</table>`}
-function sweepStart(){const c=CR().find(k=>k.id==sel);if(!c)return;if(sim)simStop();const rows=sweepRadii(c);let i=0;sw={c,prev:c.cap};$('#swb').textContent='Stop sweep';c.cap=rows[0];draw();sw.t=setInterval(()=>{i++;if(i>=rows.length){sweepStop();return}c.cap=rows[i];draw()},1100)}
-function sweepStop(){if(!sw)return;clearInterval(sw.t);sw.c.cap=sw.prev;sw=null;$('#swb').textContent='Run radius sweep';draw()}
-$('#swb').onclick=()=>sw?sweepStop():sweepStart();
+const rows=radii.map(r=>{c.cap=r;const cv=T.map(covOf),A=hRange(c),cl=CR().filter(o=>o!==c).map(o=>{const B=hRange(o);if(Math.hypot(o.x-c.x,o.y-c.y)>=r+rMax(o))return null;return{n:o.name,sep:Math.max(A[0]-B[1],B[0]-A[1])}}).filter(Boolean),worst=cl.length?Math.min(...cl.map(q=>q.sep)):99;
+const txt=!cl.length?'none':cl.map(q=>q.n+(q.sep<0?': height clash':q.sep<6?': tight, '+q.sep.toFixed(0)+' m apart':': overlap, '+q.sep.toFixed(0)+' m apart')).join('; '),bg=!cl.length?'transparent':worst<0?'#ff4d6d66':worst<6?'#f5b94266':'#2bd4a844';
+return`<tr class="${Math.abs(r-hi)<.01?'cur':''}"><td><b>${Math.round(r*10)/10}</b></td>${cv.map(f=>`<td style="background:${f>=.999?'#2bd4a866':f>0?'#f5b94277':'#ff4d6d66'}">${Math.round(f*100)}%</td>`).join('')}<td style="background:${bg}">${txt}</td></tr>`});c.cap=cap0;
+el.innerHTML=`<div class="small">${c.name}: ${c.cap?'<b>radius cap '+Math.round(c.cap*10)/10+' m</b>':'full radius range'}. Each cell is the share of that building inside the radius: <span class="ok">green 100%</span>, <span class="warn">yellow partly</span>, <span class="bad">red none</span>.</div><table class="sw"><tr><th>R (m)</th>${T.map(b=>`<th>${short(b.n)}</th>`).join('')}<th title="Reach circles of two cranes overlap, so their jibs could meet">Clash risk</th></tr>${rows.join('')}</table><div class="small"><b>Clash risk</b> appears when this crane's reach circle overlaps another crane's. Both jibs could then swing into the same area. <span class="bad">Red</span>: the jibs are at the same height, so they can collide. <span class="warn">Yellow</span>: less than 6 m of height separation. <span class="ok">Green</span>: enough height difference.</div>`}
+function sweepStart(){const c=CR().find(k=>k.id==sel);if(!c)return;if(sim)simStop();const rows=sweepRadii(c);let i=0;sw={c,prev:c.cap};swTxt('Stop sweep');c.cap=rows[0];draw();sw.t=setInterval(()=>{i++;if(i>=rows.length){sweepStop();return}c.cap=rows[i];draw()},1100)}
+function sweepStop(){if(!sw)return;clearInterval(sw.t);sw.c.cap=sw.prev;sw=null;swTxt('Run radius sweep');draw()}
+$('#swb').onclick=$('#swb2').onclick=()=>sw?sweepStop():sweepStart();
 /* 3D model import */
 let MOD=null;const mres=(t,c)=>{$('#mres').className='res '+(c||'');$('#mres').innerHTML=t};
 const loadScript=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('could not load '+u));document.head.appendChild(e)});
 function hull(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];P.forEach(p=>{while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
-function setModel(pos,name){let mn=1e9,mx=-1e9;for(let i=1;i<pos.length;i+=3){if(pos[i]<mn)mn=pos[i];if(pos[i]>mx)mx=pos[i]}for(let i=1;i<pos.length;i+=3)pos[i]-=mn;
-const st=Math.max(1,Math.floor(pos.length/3/20000)),P=[];for(let i=0;i<pos.length;i+=3*st)P.push([pos[i],pos[i+2]]);MOD={pos,name:name.replace(/\.\w+$/,''),h:mx-mn,hull:hull(P),geo:null};placeModel();
+function setModel(pos,name,scene){let mn=1e9,mx=-1e9;for(let i=1;i<pos.length;i+=3){if(pos[i]<mn)mn=pos[i];if(pos[i]>mx)mx=pos[i]}for(let i=1;i<pos.length;i+=3)pos[i]-=mn;
+const st=Math.max(1,Math.floor(pos.length/3/20000)),P=[];for(let i=0;i<pos.length;i+=3*st)P.push([pos[i],pos[i+2]]);MOD={pos,name:name.replace(/\.\w+$/,''),h:mx-mn,hull:hull(P),geo:null,mn,scene};placeModel();
 mres(`Loaded ${name}: ${(pos.length/9).toLocaleString()} triangles, height ${(mx-mn).toFixed(1)} m (before units). Set Units, Offset and Rotate to place it. Its footprint is used for the reach check.`,'ok')}
 const mxf=()=>({cx:BG.w*S.mpp/2+(+$('#mox').value||0),cy:BG.h*S.mpp/2+(+$('#moy').value||0),sc:+$('#msc').value||1,r:D*(+$('#mrot').value||0)});
-function placeModel(){SB=SB.filter(b=>!b.model);if(!MOD){draw();return}const{cx,cy,sc,r}=mxf(),c=Math.cos(r),s=Math.sin(r);
+function placeModel(){SB=SB.filter(b=>!b.model);if(!MOD||$('#msur').checked){draw();return}const{cx,cy,sc,r}=mxf(),c=Math.cos(r),s=Math.sin(r);
 SB.push({n:MOD.name,pts:MOD.hull.map(p=>[cx+p[0]*sc*c-p[1]*sc*s,cy+p[0]*sc*s+p[1]*sc*c]),h:MOD.h*sc,lab:1,model:1});draw()}
 async function loadIFC(f){mres('Loading the IFC engine and reading the model. Large files can take a minute...');await loadScript('https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/web-ifc-api-iife.js');
 const api=new WebIFC.IfcAPI();api.SetWasmPath('https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/');await api.Init();const id=api.OpenModel(new Uint8Array(await f.arrayBuffer())),out=[];
@@ -328,11 +356,11 @@ api.StreamAllMeshes(id,m=>{for(let i=0;i<m.geometries.size();i++){const g=m.geom
 for(let j=0;j<ix.length;j++){const o=ix[j]*6,x=v[o],y=v[o+1],z=v[o+2];out.push(t[0]*x+t[4]*y+t[8]*z+t[12],t[2]*x+t[6]*y+t[10]*z+t[14],-(t[1]*x+t[5]*y+t[9]*z+t[13]))}geo.delete()}});api.CloseModel(id);if(!out.length)throw new Error('no geometry found');setModel(new Float32Array(out),f.name)}
 async function loadGLB(f){await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');const buf=await f.arrayBuffer();
 new THREE.GLTFLoader().parse(buf,'',g=>{const out=[],v=new THREE.Vector3();g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,ix=o.geometry.index,push=i=>{v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);out.push(v.x,v.y,v.z)};if(ix)for(let i=0;i<ix.count;i++)push(ix.getX(i));else for(let i=0;i<p.count;i++)push(i)});
-if(!out.length){mres('No meshes found in that file.','bad');return}setModel(new Float32Array(out),f.name)},e=>mres('Could not read the model ('+(e.message||e)+')','bad'))}
+if(!out.length){mres('No meshes found in that file.','bad');return}setModel(new Float32Array(out),f.name,g.scene)},e=>mres('Could not read the model ('+(e.message||e)+')','bad'))}
 $('#mfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const x=f.name.split('.').pop().toLowerCase();
 try{if(x=='ifc')await loadIFC(f);else if(x=='glb'||x=='gltf')await loadGLB(f);else mres('NWC, NWD and NWF are closed Autodesk formats, so they cannot be opened here. In Navisworks use File, Export Scene and save as FBX, or export IFC from the original Revit or CAD model. Convert FBX to GLB with Blender, then load the GLB here.','warn')}
 catch(err){mres('Could not load the model: '+(err.message||err)+'. This needs internet (the reader loads from a CDN) and does not work in preview windows that block outside requests.','bad')}};
-['mox','moy','mrot','msc'].forEach(i=>$('#'+i).onchange=placeModel);$('#mclr').onclick=()=>{MOD=null;placeModel();mres('Model removed.')};
+['mox','moy','mrot','msc','msur'].forEach(i=>$('#'+i).onchange=placeModel);$('#mclr').onclick=()=>{MOD=null;placeModel();mres('Model removed.')};
 /* simulation */
 const simBtn=$('#sim');
 function simStart(){CR().forEach(c=>c._b={head:c.head,wr:c.wr,ang:c.ang});sim=true;t0=performance.now();simBtn.textContent='Stop simulation';simBtn.classList.add('on');requestAnimationFrame(simLoop)}
@@ -355,7 +383,13 @@ for(const u of OV){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort
 omsg(`Loaded ${RAW.length} buildings, ${RRAW.roads.length} roads and ${RRAW.areas.length} parks or water areas. Heights come from map tags or a default of 12 m. Use Offset and Rotate to line them up with your drawing.`,RAW.length?'ok':'warn');return}catch(e){err=e.message||String(e)}}
 omsg('Could not reach any OpenStreetMap server ('+err+'). This needs an internet connection and a hosted page, so it does not work in the Claude preview. Run it from your own Vercel site, or export GeoJSON from overpass-turbo.eu and use Load GeoJSON file.','bad')}
 function fromGeo(j){const lat=+$('#olat').value,lon=+$('#olon').value,els=[];(j.features||[]).forEach(f=>{const g=f.geometry;if(!g)return;let c=g.type=='Polygon'?g.coordinates[0]:g.type=='MultiPolygon'?g.coordinates[0][0]:g.type=='LineString'?g.coordinates:null;if(c)els.push({geometry:c.map(q=>({lon:q[0],lat:q[1]})),tags:f.properties&&f.properties.tags?f.properties.tags:f.properties||{}})});parseEl(els,lat,lon);rebuildOSM();omsg(`Loaded ${RAW.length} buildings and ${RRAW.roads.length} roads from the file, centred on the latitude and longitude above.`,RAW.length?'ok':'warn')}
-$('#oload').onclick=loadOSM;$('#ogjb').onclick=()=>$('#ogj').click();$('#ogj').onchange=async e=>{try{fromGeo(JSON.parse(await e.target.files[0].text()))}catch(x){omsg('Could not read that GeoJSON file.','bad')}};
+async function loadSat(){const lat=+$('#olat').value,lon=+$('#olon').value,R=Math.min(400,Math.max(100,+$('#orad').value||300)),z=18,n=2**z,res=156543.03392*Math.cos(lat*D)/n,fx=(lon+180)/360*n,fy=(1-Math.log(Math.tan(lat*D)+1/Math.cos(lat*D))/Math.PI)/2*n,rp=R/res,x0=Math.floor(fx-rp/256),x1=Math.floor(fx+rp/256),y0=Math.floor(fy-rp/256),y1=Math.floor(fy+rp/256);
+omsg('Loading satellite tiles...');const cv=document.createElement('canvas');cv.width=cv.height=Math.round(2*rp);const g=cv.getContext('2d');let ok=0;const jobs=[];
+for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++)jobs.push(new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,Math.round((tx-fx)*256+rp),Math.round((ty-fy)*256+rp));ok++;r()};im.onerror=r;im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`}));
+await Promise.all(jobs);if(!ok){omsg('Could not load satellite tiles. This needs internet and a hosted page (it fails in preview windows).','bad');return}
+setBG(cv,'satellite');BG.sat=true;S.mpp=res;S.cal=true;const cx=BG.w*S.mpp/2,cy=BG.h*S.mpp/2;S.sc.forEach(s=>{if(!s.cranes.length)return;const mx=s.cranes.reduce((a,c)=>a+c.x,0)/s.cranes.length,my=s.cranes.reduce((a,c)=>a+c.y,0)/s.cranes.length;s.cranes.forEach(c=>{c.x+=cx-mx;c.y+=cy-my})});
+omsg(`Satellite background loaded (${ok} tiles, about ${(res*100).toFixed(0)} cm per pixel). Cranes were moved to the centre. Imagery (c) Esri, Maxar, Earthstar Geographics. Now loading buildings...`,'ok');fit();ui();await loadOSM()}
+$('#satb').onclick=loadSat;$('#oload').onclick=loadOSM;$('#ogjb').onclick=()=>$('#ogj').click();$('#ogj').onchange=async e=>{try{fromGeo(JSON.parse(await e.target.files[0].text()))}catch(x){omsg('Could not read that GeoJSON file.','bad')}};
 $('#oclr').onclick=()=>{RAW=[];OB=[];RRAW={roads:[],areas:[]};OENV={roads:[],areas:[],trees:[],parked:[],cars:[]};omsg('Loaded map data cleared.');draw()};
 ['oox','ooy','orot'].forEach(i=>$('#'+i).onchange=()=>{if(RAW.length)rebuildOSM()});$('#oshow').onchange=draw;
 $('#gh').onclick=()=>{const b=$('#gbody');b.hidden=!b.hidden;$('#gh').textContent=b.hidden?'show':'hide'};

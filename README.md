@@ -19,3 +19,9 @@ No environment variables are needed. Do not put any API key in the files.
 ## Testing OpenStreetMap, IFC and GLB loading
 These load libraries and data from the internet, so test on the Vercel link (or locally with:
 python3 -m http.server, then open http://localhost:8000). They do not work inside Claude's preview.
+
+## Realistic surroundings (free options)
+- Map data (OSM): enter latitude and longitude, click Load map data. Buildings, roads, parks and water appear, with traffic.
+- Satellite background: click Satellite background + buildings. Uses Esri World Imagery tiles (credit required, light use).
+- Your own Blender scene: export GLB (File, Export, glTF 2.0), load it under 3D model import and tick Use as surrounding.
+- IFC or GLB building: load it under 3D model import to include it in the reach check.
